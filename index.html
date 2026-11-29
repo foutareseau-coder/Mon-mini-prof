@@ -457,6 +457,21 @@ app.innerHTML=h+'</div>';window.scrollTo(0,0)}
  '<div class="card">'+
  '<h2>🤖 Mon Assistant IA</h2>'+
  '<p>Bonjour ! Pose-moi une question sur tes devoirs.</p>'+
+  '<p><b>Choisis ta classe :</b></p>'+
+'<select id="niveauIA" style="width:100%;padding:10px;font:inherit;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:12px">'+
+'<option value="CP">CP</option>'+
+'<option value="CE1">CE1</option>'+
+'<option value="CE2">CE2</option>'+
+'<option value="CM1">CM1</option>'+
+'<option value="CM2">CM2</option>'+
+'<option value="6ème">6ème</option>'+
+'<option value="5ème">5ème</option>'+
+'<option value="4ème" selected>4ème</option>'+
+'<option value="3ème">3ème</option>'+
+'<option value="Seconde">Seconde</option>'+
+'<option value="Première">Première</option>'+
+'<option value="Terminale">Terminale</option>'+
+'</select>'+
  '<textarea id="questionIA" rows="4" placeholder="Écris ta question ici..." style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>'+
  '<button class="tab" id="envoyerBtn" onclick="envoyerIA()" style="width:100%;margin-top:10px">Envoyer</button>'+
  '<div id="reponseIA" class="card" style="margin-top:15px;white-space:pre-wrap"></div>'+
@@ -482,7 +497,10 @@ async function envoyerIA(){
   var res=await fetch("https://mon-mini-prof-api.dieriwolo2.workers.dev/",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:q})
+ body:JSON.stringify({
+ message:q,
+ niveau:document.getElementById('niveauIA').value
+})
   });
 
   var data=await res.json();

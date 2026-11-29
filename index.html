@@ -476,7 +476,7 @@ function assistantIA(){
  '</select>'+
  '<button class="tab" onclick="nouvelleConversationIA()">＋ Nouvelle conversation</button>'+
  '<div id="conversationIA" style="display:flex;flex-direction:column;gap:10px;margin:15px 0"></div>'+
- '<textarea id="questionIA" rows="3" placeholder="Écris ta question ici..." style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>'+
+ '<textarea id="questionIA" rows="3" onkeydown="gererEntreeIA(event)" placeholder="Écris ta question ici..." style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>'+
  '<button class="tab" id="envoyerBtn" onclick="envoyerIA()" style="width:100%;margin-top:10px">Envoyer</button>'+
  '</div>';
  ajouterMessageIA("model","Bonjour ! 😊 Je suis ton Mini-Prof. Pose-moi tes questions et nous allons travailler ensemble !");
@@ -509,6 +509,12 @@ s=s.replace(/\\+/g,"");
 s=s.replace(/\n/g,"<br>");
 
  return s;
+} 
+function gererEntreeIA(event){
+ if(event.key==="Enter" && !event.shiftKey){
+  event.preventDefault();
+  envoyerIA();
+ }
 }
 function ajouterMessageIA(role,message){
  var zone=document.getElementById("conversationIA");

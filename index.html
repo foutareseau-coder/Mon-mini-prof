@@ -450,6 +450,17 @@ function home(){stopT();
  S.forEach(function(s,i){h+='<button class="sbtn" '+sty(s)+' onclick="subj('+i+',0)"><b>'+s.n+'</b><small>'+(best[s.id]!=null?'Meilleur score : '+best[s.id]+'/'+Math.min(QN,s.q.length):'Pas encore testé')+'</small></button>'});
 h+='<button class="sbtn" style="background:#e8f0fe;color:#1a56a5" onclick="assistantIA()"><b>🤖 Assistant IA</b><small>Pose tes questions et obtiens de l’aide pour tes devoirs</small></button>';
 app.innerHTML=h+'</div>';window.scrollTo(0,0)}
+ function assistantIA(){
+ stopT();
+ app.innerHTML='<button class="tab" onclick="home()">← Retour</button>'+
+ '<div class="card">'+
+ '<h2>🤖 Mon Assistant IA</h2>'+
+ '<p>Bonjour ! Je suis ton assistant scolaire. Je peux t’aider à comprendre tes leçons et à faire tes exercices.</p>'+
+ '<textarea id="questionIA" rows="4" placeholder="Pose ta question ici..." style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>'+
+ '<p id="reponseIA"></p>'+
+ '</div>';
+ window.scrollTo(0,0);
+}
 function tabs(i,t){var n=["Leçon","Fiche","Quiz","Entraînement"],o='';n.forEach(function(x,k){o+='<button class="tab'+(k==t?' on':'')+'" onclick="'+(k==2?'quiz('+i+')':'subj('+i+','+k+')')+'">'+x+'</button>'});return o}
 function memo(s){var h='<div class="card"><h3>À retenir</h3><ul>';s.f.forEach(function(x){h+='<li><b>'+x[0]+' :</b> '+x[1][0]+'</li>'});return h+'</ul></div>'}
 function train(s){var h='';s.x.forEach(function(e,k){h+='<div class="card"><h3>Exercice '+(k+1)+'</h3><p>'+e[0]+'</p><textarea rows="3" placeholder="Écris ta réponse ici…" style="width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><button class="tab" style="width:100%;margin-top:8px" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Voir la correction</button><div class="why" hidden>'+e[1]+'</div></div>'});return h}

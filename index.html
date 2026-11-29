@@ -497,6 +497,10 @@ function formaterReponseIA(message){
  s=s.replace(/^### (.+)$/gm,"<h3>$1</h3>");
  s=s.replace(/^## (.+)$/gm,"<h2>$1</h2>");
  s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+ // Améliorer l'affichage des formules mathématiques
+s=s.replace(/\^(\d+)/g,"<sup>$1</sup>");
+s=s.replace(/sqrt\{([^}]+)\}/g,"√($1)");
+s=s.replace(/\btimes\b/g,"×");
  s=s.replace(/^\s*[-*]\s+/gm,"• ");
 
 // Nettoyer les retours à la ligne

@@ -450,57 +450,85 @@ function home(){stopT();
  S.forEach(function(s,i){h+='<button class="sbtn" '+sty(s)+' onclick="subj('+i+',0)"><b>'+s.n+'</b><small>'+(best[s.id]!=null?'Meilleur score : '+best[s.id]+'/'+Math.min(QN,s.q.length):'Pas encore testé')+'</small></button>'});
 h+='<button class="sbtn" style="background:#e8f0fe;color:#1a56a5" onclick="assistantIA()"><b>🤖 Assistant IA</b><small>Pose tes questions et obtiens de l’aide pour tes devoirs</small></button>';
 app.innerHTML=h+'</div>';window.scrollTo(0,0)}
- function assistantIA(){
+
+function assistantIA(){
  stopT();
+ window.historiqueIA=[];
  app.innerHTML=
  '<button class="tab" onclick="home()">← Retour</button>'+
  '<div class="card">'+
- '<h2>🤖 Mon Assistant IA</h2>'+
- '<p>Bonjour ! Pose-moi une question sur tes devoirs.</p>'+
-  '<p><b>Choisis ta classe :</b></p>'+
-'<select id="niveauIA" style="width:100%;padding:10px;font:inherit;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:12px">'+
-'<option value="CP">CP</option>'+
-'<option value="CE1">CE1</option>'+
-'<option value="CE2">CE2</option>'+
-'<option value="CM1">CM1</option>'+
-'<option value="CM2">CM2</option>'+
-'<option value="6ème">6ème</option>'+
-'<option value="5ème">5ème</option>'+
-'<option value="4ème" selected>4ème</option>'+
-'<option value="3ème">3ème</option>'+
-'<option value="Seconde">Seconde</option>'+
-'<option value="Première">Première</option>'+
-'<option value="Terminale">Terminale</option>'+
-'</select>'+
- '<textarea id="questionIA" rows="4" placeholder="Écris ta question ici..." style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>'+
+ '<h2>🤖 Mon Mini-Prof</h2>'+
+ '<p>Ton assistant scolaire du CP à la Terminale !</p>'+
+ '<p><b>Choisis ta classe :</b></p>'+
+ '<select id="niveauIA" style="width:100%;padding:10px;font:inherit;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:12px">'+
+ '<option value="CP">CP</option>'+
+ '<option value="CE1">CE1</option>'+
+ '<option value="CE2">CE2</option>'+
+ '<option value="CM1">CM1</option>'+
+ '<option value="CM2">CM2</option>'+
+ '<option value="6ème">6ème</option>'+
+ '<option value="5ème">5ème</option>'+
+ '<option value="4ème" selected>4ème</option>'+
+ '<option value="3ème">3ème</option>'+
+ '<option value="Seconde">Seconde</option>'+
+ '<option value="Première">Première</option>'+
+ '<option value="Terminale">Terminale</option>'+
+ '</select>'+
+ '<button class="tab" onclick="nouvelleConversationIA()">＋ Nouvelle conversation</button>'+
+ '<div id="conversationIA" style="display:flex;flex-direction:column;gap:10px;margin:15px 0"></div>'+
+ '<textarea id="questionIA" rows="3" placeholder="Écris ta question ici..." style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>'+
  '<button class="tab" id="envoyerBtn" onclick="envoyerIA()" style="width:100%;margin-top:10px">Envoyer</button>'+
- '<div id="reponseIA" class="card" style="margin-top:15px;white-space:pre-wrap"></div>'+
  '</div>';
+ ajouterMessageIA("model","Bonjour ! 😊 Je suis ton Mini-Prof. Pose-moi tes questions et nous allons travailler ensemble !");
  window.scrollTo(0,0);
 }
 
+function ajouterMessageIA(role,message){
+ var zone=document.getElementById("conversationIA");
+ if(!zone)return;
+
+ var bulle=document.createElement("div");
+ bulle.style.maxWidth="85%";
+ bulle.style.padding="12px";
+ bulle.style.borderRadius="12px";
+ bulle.style.whiteSpace="pre-wrap";
+ bulle.style.overflowWrap="anywhere";
+ bulle.style.alignSelf=role==="user"?"flex-end":"flex-start";
+ bulle.style.background=role==="user"?"#dbeafe":"var(--bg)";
+ bulle.style.color=role==="user"?"#1e3a8a":"var(--ink)";
+ bulle.textContent=message;
+ zone.appendChild(bulle);
+}
+
+function nouvelleConversationIA(){
+ window.historiqueIA=[];
+ var zone=document.getElementById("conversationIA");
+ if(zone)zone.innerHTML="";
+ ajouterMessageIA("model","Nouvelle conversation ! 😊 Quelle est ta question ?");
+}
+
 async function envoyerIA(){
- var q=document.getElementById('questionIA').value.trim();
- var r=document.getElementById('reponseIA');
- var btn=document.getElementById('envoyerBtn');
+ var champ=document.getElementById("questionIA");
+ var q=champ.value.trim();
+ var btn=document.getElementById("envoyerBtn");
 
- if(!q){
-  r.textContent="Écris d'abord une question.";
-  return;
- }
+ if(!q)return;
 
+ var niveau=document.getElementById("niveauIA").value;
+ ajouterMessageIA("user",q);
+ champ.value="";
  btn.disabled=true;
  btn.textContent="Gemini réfléchit...";
- r.textContent="Je prépare ta réponse...";
 
  try{
   var res=await fetch("https://mon-mini-prof-api.dieriwolo2.workers.dev/",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
- body:JSON.stringify({
- message:q,
- niveau:document.getElementById('niveauIA').value
-})
+   body:JSON.stringify({
+    message:q,
+    niveau:niveau,
+    history:window.historiqueIA
+   })
   });
 
   var data=await res.json();
@@ -509,9 +537,17 @@ async function envoyerIA(){
    throw new Error(data.error||data.message||"Erreur du serveur");
   }
 
-  r.textContent=data.reply||data.answer||"Je n'ai pas reçu de réponse.";
+  var reponse=data.reply||data.answer||"Je n'ai pas reçu de réponse.";
+
+  window.historiqueIA.push(
+   {role:"user",text:q},
+   {role:"model",text:reponse}
+  );
+
+  ajouterMessageIA("model",reponse);
+
  }catch(e){
-  r.textContent="Une erreur est survenue : "+e.message;
+  ajouterMessageIA("model","Une erreur est survenue : "+e.message);
  }finally{
   btn.disabled=false;
   btn.textContent="Envoyer";

@@ -156,11 +156,60 @@ main:has(.lesson-book[open]) .lesson-index{display:none}
    .book-page{width:100%;max-width:100%;overflow-wrap:anywhere}
    .book-page .fig svg{max-width:100%;height:auto}
  }
-
+/* Couverture Mon Mini-Prof */
+#cover{
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:25px;
+ background:linear-gradient(145deg,#eaf4ff,#ffffff,#fff4d8);
+ text-align:center;
+ font-family:system-ui,sans-serif;
+}
+#cover .cover-card{
+ max-width:500px;
+ width:100%;
+ padding:30px 22px;
+ border-radius:28px;
+ background:white;
+ box-shadow:0 12px 35px rgba(30,65,120,.15);
+}
+#cover .cover-logo{
+ width:95px;
+ height:95px;
+ object-fit:contain;
+ margin-bottom:15px;
+}
+#cover .cover-boy{
+ font-size:100px;
+ line-height:1.4;
+}
+#cover h1{
+ color:#2454a6;
+ font-size:38px;
+ margin:10px 0;
+}
+#cover p{
+ color:#52627d;
+ font-size:18px;
+}
+#cover .start-btn{
+ margin-top:20px;
+ padding:15px 35px;
+ border:0;
+ border-radius:30px;
+ background:#2454a6;
+ color:white;
+ font-size:19px;
+ font-weight:bold;
+ cursor:pointer;
+}
 </style>
 </head>
 <body>
-<main id="app"></main>
+<div id="cover"></div>
+<main id="app" style="display:none"></main>
 <script>
 var S=[
 {id:"maths",n:"Maths",c:"#2f6fd6",x:[["Un triangle ABC est rectangle en A, avec AB = 9 cm et AC = 12 cm. Calcule BC.","BC² = AB² + AC² = 81 + 144 = 225, donc BC = 15 cm."],["Résous 3x − 5 = 2x + 7.","3x − 2x = 7 + 5, donc x = 12. Vérification : 3 × 12 − 5 = 31 et 2 × 12 + 7 = 31."],["Un élève a eu 12 (coef. 2), 15 (coef. 3) et 9 (coef. 1). Calcule sa moyenne.","(12 × 2 + 15 × 3 + 9 × 1) ÷ 6 = (24 + 45 + 9) ÷ 6 = 78 ÷ 6 = 13."]],
@@ -1014,7 +1063,23 @@ function end(){
  var m=sc===n?'Parfait, tu maîtrises !':sc>=n*0.7?'Très bien, encore un effort pour le sans-faute.':sc>=n/2?'Bon début : relis la fiche puis recommence.':'Relis la fiche tranquillement, puis retente.';
  app.innerHTML='<div '+sty(s)+' class="center"><h2>'+s.n+'</h2><div class="big">'+sc+'/'+n+'</div><p>'+m+'</p><button class="go" onclick="subj('+si+',3)">➡️ Entraînement</button><button class="tab" style="width:100%;margin-top:10px" onclick="quiz('+si+')">Recommencer</button><button class="tab" style="width:100%;margin-top:10px" onclick="subj('+si+',1)">Relire la fiche</button><button class="back" onclick="home()">Retour aux matières</button></div>';
  window.scrollTo(0,0)}
-home();
+var cover = document.getElementById("cover");
+var logo = document.querySelector('link[rel="icon"]');
+
+cover.innerHTML =
+'<div class="cover-card">' +
+(logo ? '<img class="cover-logo" src="' + logo.href + '">' : '') +
+'<div class="cover-boy">👨🏿‍🎓</div>' +
+'<h1>Mon Mini-Prof</h1>' +
+'<p>Apprendre, comprendre et réussir</p>' +
+'<button class="start-btn" onclick="startMiniProf()">Commencer</button>' +
+'</div>';
+
+function startMiniProf(){
+ cover.style.display = "none";
+ document.getElementById("app").style.display = "";
+ home();
+}
 </script>
 </body>
 </html>

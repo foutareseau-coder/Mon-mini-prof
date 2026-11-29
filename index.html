@@ -452,14 +452,52 @@ h+='<button class="sbtn" style="background:#e8f0fe;color:#1a56a5" onclick="assis
 app.innerHTML=h+'</div>';window.scrollTo(0,0)}
  function assistantIA(){
  stopT();
- app.innerHTML='<button class="tab" onclick="home()">← Retour</button>'+
+ app.innerHTML=
+ '<button class="tab" onclick="home()">← Retour</button>'+
  '<div class="card">'+
  '<h2>🤖 Mon Assistant IA</h2>'+
- '<p>Bonjour ! Je suis ton assistant scolaire. Je peux t’aider à comprendre tes leçons et à faire tes exercices.</p>'+
- '<textarea id="questionIA" rows="4" placeholder="Pose ta question ici..." style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>'+
- '<p id="reponseIA"></p>'+
+ '<p>Bonjour ! Pose-moi une question sur tes devoirs.</p>'+
+ '<textarea id="questionIA" rows="4" placeholder="Écris ta question ici..." style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>'+
+ '<button class="tab" id="envoyerBtn" onclick="envoyerIA()" style="width:100%;margin-top:10px">Envoyer</button>'+
+ '<div id="reponseIA" class="card" style="margin-top:15px;white-space:pre-wrap"></div>'+
  '</div>';
  window.scrollTo(0,0);
+}
+
+async function envoyerIA(){
+ var q=document.getElementById('questionIA').value.trim();
+ var r=document.getElementById('reponseIA');
+ var btn=document.getElementById('envoyerBtn');
+
+ if(!q){
+  r.textContent="Écris d'abord une question.";
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="Gemini réfléchit...";
+ r.textContent="Je prépare ta réponse...";
+
+ try{
+  var res=await fetch("https://mon-mini-prof-api.dieriwolo2.workers.dev/",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:q})
+  });
+
+  var data=await res.json();
+
+  if(!res.ok){
+   throw new Error(data.error||data.message||"Erreur du serveur");
+  }
+
+  r.textContent=data.reply||data.answer||"Je n'ai pas reçu de réponse.";
+ }catch(e){
+  r.textContent="Une erreur est survenue : "+e.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Envoyer";
+ }
 }
 function tabs(i,t){var n=["Leçon","Fiche","Quiz","Entraînement"],o='';n.forEach(function(x,k){o+='<button class="tab'+(k==t?' on':'')+'" onclick="'+(k==2?'quiz('+i+')':'subj('+i+','+k+')')+'">'+x+'</button>'});return o}
 function memo(s){var h='<div class="card"><h3>À retenir</h3><ul>';s.f.forEach(function(x){h+='<li><b>'+x[0]+' :</b> '+x[1][0]+'</li>'});return h+'</ul></div>'}

@@ -1068,7 +1068,7 @@ var logo = document.querySelector('link[rel="icon"]');
 
 cover.innerHTML =
 '<div class="cover-card">' +
-'<div class="cover-boy">👨🏿‍🎓</div>' +
+ (logo ? '<img class="cover-logo" src="' + logo.href + '">' : '') +
 '<h1>Mon Mini-Prof</h1>' +
 '<p>Apprendre, comprendre et réussir</p>' +
 '<button class="start-btn" onclick="startMiniProf()">Commencer</button>' +

@@ -499,8 +499,10 @@ function formaterReponseIA(message){
  s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
  s=s.replace(/^\s*[-*]\s+/gm,"• ");
 
- // Afficher les retours à la ligne
- s=s.replace(/\n/g,"<br>");
+// Nettoyer les retours à la ligne
+s=s.replace(/\\\s*\n/g,"\n");
+s=s.replace(/\\+/g,"");
+s=s.replace(/\n/g,"<br>");
 
  return s;
 }

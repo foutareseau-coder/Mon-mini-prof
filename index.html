@@ -810,6 +810,7 @@ app.innerHTML=h+'</div>';window.scrollTo(0,0)}
 function assistantIA(){
  stopT();
  window.historiqueIA=[];
+ window.fichiersSelectionnesIA=[];
  app.innerHTML=
  '<button class="tab" onclick="home()">← Retour</button>'+
  '<div class="card">'+
@@ -832,6 +833,15 @@ function assistantIA(){
  '</select>'+
  '<button class="tab" onclick="nouvelleConversationIA()">＋ Nouvelle conversation</button>'+
  '<div id="conversationIA" style="display:flex;flex-direction:column;gap:10px;margin:15px 0"></div>'+
+  '<div id="zoneDepotIA" onclick="document.getElementById(\'fichiersIA\').click()" ondragover="event.preventDefault()" ondrop="deposerFichiersIA(event)" style="border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;margin:12px 0;cursor:pointer">'+
+'<div style="font-size:28px">📎</div>'+
+'<b>Ajouter un document</b>'+
+'<p style="font-size:13px;margin:5px 0">Glisse ton fichier ici ou clique pour le choisir</p>'+
+'</div>'+
+'<input id="fichiersIA" type="file" multiple style="display:none" onchange="ajouterFichiersIA(this.files)">'+
+'<input id="photoIA" type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="ajouterFichiersIA(this.files)">'+
+'<button type="button" class="tab" onclick="document.getElementById(\'photoIA\').click()">📷 Prendre une photo</button>'+
+'<div id="listeFichiersIA" style="margin:8px 0"></div>'+
  '<textarea id="questionIA" rows="3" onkeydown="gererEntreeIA(event)" placeholder="Écris ta question ici..." style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>'+
  '<button class="tab" id="envoyerBtn" onclick="envoyerIA()" style="width:100%;margin-top:10px">Envoyer</button>'+
  '</div>';
@@ -839,6 +849,102 @@ function assistantIA(){
  window.scrollTo(0,0);
 }
 
+function ajouterFichiersIA(files){
+ if(!files || !files.length)return;
+
+ var zone=document.getElementById("listeFichiersIA");
+ if(!zone)return;
+
+ var formats=[
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf",
+  "text/plain"
+ ];
+
+ Array.from(files).forEach(function(file){
+
+  if(!formats.includes(file.type)){
+   alert("Format non accepté : "+file.name+
+   "\nFormats autorisés : JPG, PNG, WebP, PDF et TXT.");
+   return;
+  }
+
+  if(file.size>8*1024*1024){
+   alert("Le fichier "+file.name+
+   " dépasse la limite de 8 Mo.");
+   return;
+  }
+
+  var existe=window.fichiersSelectionnesIA.some(function(f){
+   return f.name===file.name && f.size===file.size;
+  });
+
+  if(existe)return;
+
+  if(window.fichiersSelectionnesIA.length>=5){
+   alert("Tu peux joindre 5 fichiers maximum.");
+   return;
+  }
+
+  var tailleTotale=window.fichiersSelectionnesIA.reduce(
+   function(total,f){return total+f.size;},0
+  );
+
+  if(tailleTotale+file.size>12*1024*1024){
+   alert("La taille totale des fichiers ne doit pas dépasser 12 Mo.");
+   return;
+  }
+
+  window.fichiersSelectionnesIA.push(file);
+ });
+
+ afficherFichiersIA();
+
+ var input=document.getElementById("fichiersIA");
+ if(input)input.value="";
+
+ var photo=document.getElementById("photoIA");
+ if(photo)photo.value="";
+}
+function deposerFichiersIA(event){
+ event.preventDefault();
+ ajouterFichiersIA(event.dataTransfer.files);
+}
+
+function afficherFichiersIA(){
+ var zone=document.getElementById("listeFichiersIA");
+ if(!zone)return;
+
+ zone.innerHTML="";
+
+ window.fichiersSelectionnesIA.forEach(function(file,index){
+  var ligne=document.createElement("div");
+  ligne.style.padding="8px";
+  ligne.style.margin="5px 0";
+  ligne.style.borderRadius="8px";
+  ligne.style.background="var(--bg)";
+  ligne.style.display="flex";
+  ligne.style.justifyContent="space-between";
+  ligne.style.alignItems="center";
+
+  var nom=document.createElement("span");
+  nom.textContent="📄 "+file.name;
+
+  var supprimer=document.createElement("button");
+  supprimer.type="button";
+  supprimer.textContent="✕";
+  supprimer.onclick=function(){
+   window.fichiersSelectionnesIA.splice(index,1);
+   afficherFichiersIA();
+  };
+
+  ligne.appendChild(nom);
+  ligne.appendChild(supprimer);
+  zone.appendChild(ligne);
+ });
+}
 function formaterReponseIA(message){
  var s=String(message);
 
@@ -900,27 +1006,64 @@ function nouvelleConversationIA(){
  ajouterMessageIA("model","Nouvelle conversation ! 😊 Quelle est ta question ?");
 }
 
+
+ 
 async function envoyerIA(){
  var champ=document.getElementById("questionIA");
  var q=champ.value.trim();
  var btn=document.getElementById("envoyerBtn");
 
- if(!q)return;
+ var fichiers=window.fichiersSelectionnesIA || [];
+
+ if(!q && fichiers.length===0)return;
 
  var niveau=document.getElementById("niveauIA").value;
- ajouterMessageIA("user",q);
- champ.value="";
+
  btn.disabled=true;
-btn.textContent="Mon Mini-Prof réfléchit...";
+ btn.textContent="Mon Mini-Prof réfléchit...";
 
  try{
+  var fichiersEnvoyes=[];
+
+  for(var i=0;i<fichiers.length;i++){
+   var file=fichiers[i];
+
+   var base64=await new Promise(function(resolve,reject){
+    var reader=new FileReader();
+    reader.onload=function(){
+     resolve(reader.result.split(",")[1]);
+    };
+    reader.onerror=function(){
+     reject(new Error("Impossible de lire le fichier : "+file.name));
+    };
+    reader.readAsDataURL(file);
+   });
+
+   fichiersEnvoyes.push({
+    name:file.name,
+    mimeType:file.type,
+    data:base64
+   });
+  }
+
+  var messageAffiche=q || "Peux-tu analyser les fichiers joints ?";
+  if(fichiers.length){
+   messageAffiche+="\n📎 "+fichiers.map(function(f){
+    return f.name;
+   }).join(", ");
+  }
+
+  ajouterMessageIA("user",messageAffiche);
+  champ.value="";
+
   var res=await fetch("https://mon-mini-prof-api.dieriwolo2.workers.dev/",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
     message:q,
     niveau:niveau,
-    history:window.historiqueIA
+    history:window.historiqueIA,
+    files:fichiersEnvoyes
    })
   });
 
@@ -933,11 +1076,14 @@ btn.textContent="Mon Mini-Prof réfléchit...";
   var reponse=data.reply||data.answer||"Je n'ai pas reçu de réponse.";
 
   window.historiqueIA.push(
-   {role:"user",text:q},
+   {role:"user",text:messageAffiche},
    {role:"model",text:reponse}
   );
 
   ajouterMessageIA("model",reponse);
+
+  window.fichiersSelectionnesIA=[];
+  afficherFichiersIA();
 
  }catch(e){
   ajouterMessageIA("model","Une erreur est survenue : "+e.message);

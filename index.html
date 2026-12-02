@@ -253,6 +253,223 @@ main:has(.lesson-book[open]) .lesson-index{display:none}
 .avatar-choice.selected{border-color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 22%,transparent)}
 .profile-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);border:2px solid var(--line);font-size:28px}
 
+
+
+/* THEME DES LEÇONS : carnet d'explorateur vintage */
+.lesson-book{
+  background:#f2e7cf!important;
+  border:1px solid #9a8058!important;
+  border-radius:8px 15px 8px 15px!important;
+  box-shadow:0 5px 16px rgba(67,48,25,.16),inset 0 0 0 4px rgba(255,255,255,.28)!important;
+}
+.lesson-book summary{
+  background:linear-gradient(110deg,#e7d8b8,#f4ead5 55%,#e9dcc2)!important;
+  color:#493a27!important;
+  border-bottom:1px solid #b49b70!important;
+  padding:16px 18px!important;
+}
+.lesson-book summary:before{
+  content:"✦ CARNET D’EXPLORATION";
+  display:block;position:absolute;right:48px;top:7px;
+  color:#8a7047;font:700 9px/1.2 Georgia,serif;letter-spacing:1.2px;
+}
+.lesson-book summary{position:relative;padding-top:24px!important}
+.book-title{color:#35533e!important;font-family:Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:.2px}
+.book-icon{filter:sepia(.45)}
+.book-page{
+  color:#403728!important;
+  background-color:#f7efdE!important;
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(160,126,76,.09),transparent 28%),
+    radial-gradient(ellipse at 92% 88%,rgba(160,126,76,.08),transparent 25%),
+    repeating-linear-gradient(0deg,transparent 0,transparent 31px,rgba(119,139,112,.105) 32px,transparent 33px),
+    linear-gradient(90deg,rgba(130,100,61,.16) 0,rgba(255,255,255,.2) 7%,transparent 12%,transparent 94%,rgba(139,112,75,.08) 100%)!important;
+  border-top:1px solid #c9b894!important;
+  box-shadow:inset 8px 0 12px -12px #5c482c,inset -5px 0 9px -10px #5c482c!important;
+  padding:24px 20px 26px 25px!important;
+}
+.book-page:before{
+  width:2px!important;left:13px!important;
+  background:#b66b59!important;opacity:.65!important;
+}
+.book-page:after{
+  content:"✧";position:absolute;right:14px;top:10px;
+  color:#9a8058;font:22px Georgia,serif;opacity:.65;pointer-events:none;
+}
+.book-page h2,.book-page h3,.book-page h4{color:#35533e!important;font-family:Georgia,"Times New Roman",serif!important}
+.book-page p,.book-page li{color:#403728!important;line-height:1.72!important}
+.book-page .course-plus,.book-page .mini-illustration,.book-page .practice-box,.book-page .why{
+  background:rgba(232,222,198,.72)!important;
+  border-color:#c5b18a!important;color:#403728!important;
+  box-shadow:0 2px 5px rgba(75,55,30,.06);
+}
+.book-page .course-plus h3,.book-page .course-plus h4{color:#35533e!important}
+.book-page .mini-illustration svg{filter:sepia(.12)}
+.book-page .fig{color:#5d503b!important}
+.book-page .fig svg{max-width:100%}
+.lesson-top-nav{background:#eee2c9!important;border-color:#b8a17a!important}
+.lesson-top-nav button:not(.next-top){background:#e2d4b7!important;color:#493a27!important}
+.page-nav{background:#eee2c9!important;border:1px solid #c5b18a}
+@media(max-width:600px){.book-page{padding:21px 14px 22px 22px!important}.lesson-book summary:before{font-size:8px;right:42px}}
+
+
+
+/* IDENTITÉ VISUELLE : LE MUSÉE DU SAVOIR — édition test */
+body:has(.lesson-book){
+  background:#f3f0e8!important;
+  background-image:radial-gradient(ellipse at 15% 0%,rgba(196,164,108,.10),transparent 35%),linear-gradient(135deg,#f7f5ef,#eeece4)!important;
+}
+body:has(.lesson-book) main{max-width:1040px!important}
+.lesson-book{
+  position:relative!important;overflow:hidden!important;
+  margin:18px auto!important;padding:0!important;
+  background:#fffdf8!important;
+  border:1px solid #d8d0c0!important;border-radius:5px!important;
+  box-shadow:0 12px 32px rgba(43,48,43,.10),0 2px 5px rgba(43,48,43,.06)!important;
+}
+.lesson-book:before{
+  content:"ESPACE D’EXPOSITION  /  MON MINI-PROF";
+  display:block;padding:9px 22px 8px;
+  background:#243c3b;color:#f5ead2;
+  font:700 10px/1.2 system-ui,sans-serif;letter-spacing:2px;
+}
+.lesson-book summary{
+  position:relative!important;display:block!important;
+  padding:25px 28px 23px!important;
+  background:linear-gradient(115deg,#f0e8d8 0%,#faf7ef 58%,#e8eee8 100%)!important;
+  border:0!important;border-bottom:1px solid #ddd4c3!important;
+  color:#263d3b!important;
+}
+.lesson-book summary:before{
+  content:"COLLECTION  •  LEÇON"!important;
+  position:static!important;display:block!important;
+  margin:0 0 11px!important;color:#a15e43!important;
+  font:800 10px/1.2 system-ui,sans-serif!important;letter-spacing:2px!important;
+}
+.lesson-book summary:after{
+  content:"";position:absolute;right:26px;top:24px;width:42px;height:42px;
+  border:1px solid rgba(161,94,67,.45);border-radius:50%;
+  background:radial-gradient(circle,#a15e43 0 3px,transparent 4px),linear-gradient(45deg,transparent 48%,rgba(161,94,67,.35) 49% 51%,transparent 52%);
+  opacity:.75;pointer-events:none;
+}
+.book-title{display:inline-block!important;color:#243c3b!important;font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(23px,3vw,31px)!important;font-weight:700!important;letter-spacing:-.3px!important;line-height:1.2!important}
+.book-icon{filter:none!important}
+.book-page{
+  position:relative!important;padding:30px 34px 34px!important;
+  color:#303936!important;background:#fffdf8!important;
+  background-image:linear-gradient(90deg,rgba(161,94,67,.045) 0 4px,transparent 4px)!important;
+  border:0!important;box-shadow:none!important;
+}
+.book-page:before{display:none!important}
+.book-page:after{content:""!important;display:none!important}
+.book-page h2,.book-page h3,.book-page h4{
+  color:#243c3b!important;font-family:Georgia,"Times New Roman",serif!important;
+  letter-spacing:-.15px!important;
+}
+.book-page h2{font-size:clamp(23px,2.7vw,29px)!important;margin:24px 0 12px!important}
+.book-page h3{font-size:21px!important;margin:21px 0 9px!important}
+.book-page h4{font-size:17px!important}
+.book-page p,.book-page li{color:#39433f!important;line-height:1.72!important}
+.book-page p{margin:10px 0!important}
+.book-page strong{color:#243c3b!important}
+.book-page ul,.book-page ol{padding-left:25px!important}
+.book-page li{margin:6px 0!important}
+.book-page .course-plus,.book-page .mini-illustration,.book-page .practice-box,.book-page .why{
+  background:#f3f0e8!important;border:1px solid #ddd5c6!important;
+  border-radius:4px!important;color:#303936!important;
+  box-shadow:0 3px 10px rgba(43,48,43,.045)!important;
+}
+.book-page .course-plus{border-top:4px solid #a15e43!important}
+.book-page .course-plus h3,.book-page .course-plus h4{color:#243c3b!important}
+.book-page .mini-illustration{background:#edf2ed!important;border-color:#cbd8ce!important}
+.book-page .mini-illustration small{color:#59665f!important}
+.book-page .mini-illustration svg,.book-page .fig svg{filter:none!important;max-width:100%!important;height:auto!important}
+.book-page .practice-box{border-left:4px solid #b78a3f!important;background:#f8f2e5!important}
+.book-page .fig{margin:20px auto!important;padding:14px!important;background:#f6f4ee!important;border:1px solid #e1dbcf!important;border-radius:4px!important;color:#46534c!important}
+.book-page figure figcaption,.book-page .fig figcaption{color:#68736c!important;font-size:13px!important}
+.teacher-panel{background:#eaf0eb!important;border:1px solid #cad8ce!important;border-left:5px solid #547767!important;border-radius:4px!important;color:#283d35!important}
+.teacher-talk h3{color:#243c3b!important}
+.lesson-top-nav{background:#243c3b!important;border:0!important;border-radius:4px!important;padding:8px!important;box-shadow:0 4px 12px rgba(36,60,59,.13)!important}
+.lesson-top-nav button:not(.next-top){background:#f4efe4!important;color:#243c3b!important;border:1px solid #d8cfbd!important;border-radius:3px!important}
+.lesson-top-nav .next-top{background:#b56d4b!important;color:white!important;border:1px solid #96563b!important;border-radius:3px!important}
+.page-nav{background:#f0ede5!important;border:1px solid #d8d0c0!important;border-radius:4px!important}
+.page-nav button:not(.back){background:#243c3b!important;color:#fff!important;border-radius:4px!important}
+@media(max-width:700px){
+ .lesson-book{margin:10px 0!important}
+ .lesson-book:before{font-size:9px;letter-spacing:1.4px;padding:8px 14px}
+ .lesson-book summary{padding:21px 17px 18px!important}
+ .lesson-book summary:after{right:15px;top:18px;width:31px;height:31px}
+ .book-page{padding:22px 17px 26px!important}
+ .book-page p,.book-page li{line-height:1.62!important}
+}
+
+
+/* IDENTITE VISUELLE « MUSEE DU SAVOIR » — accueil et écrans secondaires */
+:root{--bg:#f4efe3;--line:#dfd1b7;--margin:#b78a52;--ink:#243b38;--soft:#66736b;--card:#fffdf7;--ok:#28734e;--ko:#b34a42}
+body{font-family:Georgia,"Times New Roman",serif;background-color:#f4efe3;background-image:radial-gradient(ellipse at 12% 8%,rgba(190,151,91,.12),transparent 35%),radial-gradient(ellipse at 90% 92%,rgba(43,83,70,.08),transparent 32%),repeating-linear-gradient(0deg,transparent 0 34px,rgba(170,145,105,.045) 34px 35px)}
+main{max-width:1000px!important;padding:20px 20px 44px!important}
+h1,h2,h3,.sbtn b,.book-title{font-family:Georgia,"Times New Roman",serif!important;font-weight:700;letter-spacing:-.02em}
+h1{color:#24483e;font-size:clamp(30px,5vw,43px)}h2{color:#24483e;font-size:clamp(25px,4vw,34px)}
+.sub{color:#6e7063}
+.card,.profil-card,.niveau-attente,.lesson-index,.teacher-panel{background:#fffdf7!important;border:1px solid #d8c6a5!important;border-radius:15px!important;box-shadow:0 5px 16px rgba(67,51,29,.07)}
+.card{padding:18px;margin:12px 0}.card h3{font-family:Georgia,serif!important;color:var(--c);font-size:23px}
+.back{color:#31594d!important;font-weight:700}
+.tab,.opt{border-radius:11px!important}
+.tab{border-width:1px!important;background:#fffdf7}
+.tab.on{box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.go{border-radius:11px;background:var(--c,#31594d);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.sbtn{border:1px solid color-mix(in srgb,var(--c) 55%,#c9b99d)!important;border-radius:15px 15px 15px 5px!important;background:linear-gradient(145deg,#fffefa,#f5eddd)!important;box-shadow:0 4px 0 rgba(89,67,37,.12),0 8px 18px rgba(75,57,32,.07);padding:17px!important;min-height:110px;transition:transform .18s,box-shadow .18s}
+.sbtn:hover{transform:translateY(-3px);box-shadow:0 7px 0 rgba(89,67,37,.10),0 12px 22px rgba(75,57,32,.1)}
+.sbtn b{font-size:23px!important;color:var(--c)!important}.sbtn small{font-size:13px}
+.profile-bar{background:#fffaf0!important;border:1px solid #d8c6a5!important;border-radius:16px!important;padding:12px 15px!important;box-shadow:0 4px 14px rgba(67,51,29,.07)}
+.profile-bar button{border:1px solid #c9b58e!important;border-radius:999px!important;background:#f4ead6!important;color:#31594d!important;padding:9px 14px!important;font-weight:700}
+.profile-avatar{border:2px solid #d5bd8c!important;background:#f4ead6!important}
+.lesson-index{padding:16px!important}.lesson-index h3{color:#31594d!important}
+.lesson-index .tab{background:#fffaf0!important;border-color:#d8c6a5!important;text-align:left}
+.lesson-book{background:#fffdf7!important;border-color:color-mix(in srgb,var(--c) 45%,#d8c6a5)!important;box-shadow:0 5px 0 rgba(89,67,37,.09),0 10px 24px rgba(67,51,29,.06)!important;border-radius:13px 18px 13px 6px!important}
+.lesson-book summary{background:linear-gradient(110deg,color-mix(in srgb,var(--c) 13%,#fffdf7),#fffdf7 72%)!important}
+.book-page{background:linear-gradient(90deg,#f3ead9 0,#fffdf7 5%,#fffdf7 94%,#f4eddf 100%)!important;border-top:1px solid #e4d7bf!important}
+.teacher-panel{background:color-mix(in srgb,var(--c) 6%,#fffdf7)!important}
+.page-nav{background:#eee5d5!important;border:1px solid #dfd1b7}
+.lesson-top-nav{background:#fffaf0!important;border-color:#d8c6a5!important}
+.lesson-top-nav button{background:#f1e8d8!important;color:#31594d!important}.lesson-top-nav .next-top{background:#31594d!important;color:white!important}
+input,select,textarea{border-radius:10px!important;border-color:#d8c6a5!important;background:#fffdf7!important;color:#243b38!important}
+/* Couverture d'ouverture : page de garde d'un beau manuel scolaire */
+#cover{min-height:100svh;padding:clamp(18px,4vw,44px);background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.55),transparent 34%),linear-gradient(135deg,#e9dcc2,#f8f1e3 48%,#e7d8bd)!important;position:relative;overflow:hidden}
+#cover:before,#cover:after{content:"";position:absolute;pointer-events:none;border:1px solid rgba(126,91,48,.25);inset:14px;border-radius:8px}
+#cover:after{inset:21px;border-color:rgba(126,91,48,.13)}
+#cover .cover-card{position:relative;z-index:1;max-width:680px;padding:clamp(28px,6vw,58px) 25px!important;border-radius:8px 22px 8px 22px!important;border:1px solid #c8ae7e!important;background:linear-gradient(145deg,#fffdf7,#f3e8d2)!important;box-shadow:0 16px 40px rgba(69,49,23,.18),inset 0 0 0 7px rgba(197,164,111,.12)!important}
+#cover .cover-card:before{content:"✦  APPRENDRE • COMPRENDRE • RÉUSSIR  ✦";display:block;color:#9b7540;font:700 12px Georgia,serif;letter-spacing:.16em;margin-bottom:20px}
+#cover .cover-logo{width:112px;height:112px;padding:10px;border-radius:50%;background:#e8ddc8;border:1px solid #c9b58e}
+#cover h1{font-family:Georgia,serif!important;color:#24483e!important;font-size:clamp(36px,7vw,58px)!important;margin:12px 0!important}
+#cover p{font-family:Georgia,serif;color:#796344!important;font-size:clamp(17px,3vw,22px)!important;font-style:italic}
+#cover .start-btn{background:#31594d!important;border-radius:999px!important;padding:15px 38px!important;box-shadow:0 4px 0 #203f36;font-family:Georgia,serif}
+#cover .start-btn:hover{transform:translateY(-2px)}
+/* Page d'accueil : panneau d'accueil cohérent avec les pages du manuel */
+.home-welcome{position:relative;overflow:hidden;margin:16px 0 18px;padding:clamp(18px,3vw,28px);border:1px solid #c9b58e;border-left:7px solid #31594d;border-radius:7px 18px 7px 7px;background:linear-gradient(110deg,#fffdf7,#f0e5d0);box-shadow:0 5px 0 rgba(89,67,37,.09)}
+.home-welcome:after{content:"✦";position:absolute;right:22px;top:10px;font-size:68px;color:rgba(167,128,67,.16)}
+.home-welcome h1{margin:0 0 7px!important;color:#24483e!important;font-size:clamp(27px,4vw,38px)!important}
+.home-welcome p{margin:0;color:#70634e;font-size:16px}
+.home-section-title{display:flex;align-items:center;gap:10px;margin:20px 0 12px;color:#31594d;font:700 21px Georgia,serif}
+.home-section-title:after{content:"";height:1px;flex:1;background:#d8c6a5}
+@media(max-width:520px){main{padding:12px 12px 30px!important}.grid{gap:9px}.sbtn{min-height:100px;padding:12px!important}.sbtn b{font-size:20px!important}.profile-bar{align-items:flex-start;gap:8px}.home-welcome{margin-top:12px}}
+
+
+/* AJUSTEMENTS VISUELS DEMANDES : accueil plus lumineux et filets mieux alignes */
+:root{--bg:#fbf9f2!important;--line:#e9e1d2!important;--ink:#34423d!important;--soft:#77786e!important;--card:#fffefa!important}
+body{background-color:#fbf9f2!important;background-image:radial-gradient(ellipse at 12% 8%,rgba(213,190,145,.08),transparent 38%),linear-gradient(135deg,#fffdf8 0%,#f8f6ef 100%)!important}
+/* La marge verticale de l'ancien theme cahier ne doit plus traverser les titres */
+body:has(.home-section-title) main:before{display:none!important}
+.home-section-title{display:flex!important;align-items:center!important;gap:14px!important;margin:22px 0 12px!important;padding:0!important;color:#496b5b!important;font-size:22px!important;line-height:1.25!important}
+.home-section-title:after{content:""!important;display:block!important;flex:1 1 auto!important;min-width:24px!important;height:1px!important;margin-top:5px!important;background:#d8cbb5!important}
+.home-welcome{background:linear-gradient(110deg,#fffefa,#f8f2e6)!important;border-color:#e1d6c3!important;border-left-color:#668675!important;box-shadow:0 3px 10px rgba(67,51,29,.045)!important}
+.home-welcome h1{color:#496b5b!important}
+.sbtn{background:linear-gradient(145deg,#fffefa,#faf6ed)!important;box-shadow:0 2px 0 rgba(89,67,37,.07),0 5px 13px rgba(75,57,32,.045)!important}
+.profile-bar{background:#fffefa!important;border-color:#e5dccb!important;box-shadow:0 3px 10px rgba(67,51,29,.045)!important}
+@media(max-width:520px){.home-section-title{font-size:21px!important;gap:10px!important}.home-section-title:after{min-width:16px!important}}
+
+/* CORRECTION GLOBALE : suppression de l’ancienne marge verticale sur toutes les pages */
+main::before, main:before { display:none !important; content:none !important; }
 </style>
 </head>
 <body>
@@ -905,15 +1122,16 @@ function sauverClasseDepuisIA(classe){
 }
 function home(){stopT();
  var nom=profilEleve.nom?('Bonjour '+profilEleve.nom+' !'):'Bienvenue !';
- var h='<div class="profile-bar"><div style="display:flex;align-items:center;gap:10px"><div class="profile-avatar">'+(profilEleve.avatar||'🎓')+'</div><div><b>'+nom+'</b><br><small>Classe : '+profilEleve.classe+'</small></div></div><button onclick="modifierProfil()">⚙️ Mon profil</button></div>';
+ var h='<div class="profile-bar"><div style="display:flex;align-items:center;gap:10px"><div class="profile-avatar">'+(profilEleve.avatar||'🎓')+'</div><div><b>'+nom+'</b><br><small>Classe : '+profilEleve.classe+'</small></div></div><button onclick="modifierProfil()">⚙️ Mon profil</button></div>'+
+ '<section class="home-welcome"><h1>Bienvenue sur Mon Mini-Prof !</h1><p>Un espace pour apprendre à ton rythme, comprendre chaque notion et progresser avec confiance.</p></section>';
  if(profilEleve.classe==="4ème" || profilEleve.classe==="6ème"){
   S = profilEleve.classe==="6ème" ? S6 : S4;
-  h+='<h1>Révisions '+profilEleve.classe+'</h1><p class="sub">Choisis une matière : découvre les leçons, avance étape par étape, puis teste-toi.</p><div class="grid">';
+  h+='<div class="home-section-title">Choisis ta matière</div><p class="sub">Explore les cours, découvre les explications illustrées et entraîne-toi.</p><div class="grid">';
   S.forEach(function(s,i){h+='<button class="sbtn" '+sty(s)+' onclick="subj('+i+',0)"><b>'+s.n+'</b><small>'+(best[s.id]!=null?'Meilleur score : '+best[s.id]+'/'+Math.min(QN,s.q.length):s.f.length+' leçons · Pas encore testé')+'</small></button>'});
   h+='<button class="sbtn" style="background:#e8f0fe;color:#1a56a5" onclick="assistantIA()"><b>🤖 Assistant IA</b><small>Pose tes questions et obtiens de l’aide pour tes devoirs</small></button></div>';
  }else{
   S = S4;
-  h+='<h1>Mon espace '+profilEleve.classe+'</h1><p class="sub">Ton espace scolaire est prêt.</p>'+
+  h+='<div class="home-section-title">Ton espace scolaire</div><p class="sub">Ton espace scolaire est prêt.</p>'+
   '<div class="niveau-attente"><h3>📚 Les cours de '+profilEleve.classe+' arrivent progressivement</h3><p>Nous allons ajouter les matières, les leçons et les exercices adaptés à ce niveau. Les cours actuellement présents dans cette version sont ceux de 4ème : nous ne les afficherons pas comme s’ils correspondaient à ta classe.</p></div>'+
   '<button class="go" onclick="assistantIA()">🤖 Poser une question au Mini-Prof</button>'+
   '<button class="tab" style="width:100%;margin-top:10px" onclick="modifierProfil()">Changer de classe</button>';

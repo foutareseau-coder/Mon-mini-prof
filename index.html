@@ -224,8 +224,11 @@ main:has(.lesson-book[open]) .lesson-index{display:none}
 .composer-ia textarea{flex:1;min-width:0;min-height:44px;max-height:150px;resize:vertical;border:0!important;outline:0;background:transparent!important;color:var(--ink);font:inherit;padding:9px 4px!important}
 .plus-ia,.send-ia{flex:0 0 42px;width:42px;height:42px;border:0;border-radius:50%;font-size:25px;font-weight:700;cursor:pointer}
 .plus-ia{background:var(--card);color:var(--c);border:1px solid var(--line)}
-.send-ia{background:var(--c);color:white;font-size:21px}
-.send-ia:disabled{opacity:.55;cursor:wait}
+.send-ia{background:#1769e0;color:#fff;font-size:21px;border:2px solid #fff;box-shadow:0 3px 9px rgba(23,105,224,.35);transition:background .15s ease,transform .15s ease,box-shadow .15s ease}
+.send-ia:hover:not(:disabled){background:#0f55bd;transform:translateY(-1px);box-shadow:0 5px 12px rgba(23,105,224,.4)}
+.send-ia:active:not(:disabled){background:#0b459d;transform:translateY(0)}
+.send-ia:focus-visible{outline:3px solid #82b6ff;outline-offset:3px}
+.send-ia:disabled{opacity:.7;cursor:wait}
 .menu-ajout-ia{position:absolute;z-index:20;left:4px;bottom:58px;display:flex;flex-direction:column;gap:4px;min-width:220px;padding:7px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 25px #0002}
 .menu-ajout-ia[hidden]{display:none}
 .menu-ajout-ia button{padding:11px 13px;border:0;border-radius:9px;background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer}

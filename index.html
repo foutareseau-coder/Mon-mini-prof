@@ -480,6 +480,8 @@ main::before, main:before { display:none !important; content:none !important; }
 .course-4e-structured .course-key-notions>p,.course-4e-structured .course-topic-development p{margin:9px 0}
 .course-4e-structured .course-core-knowledge{margin:10px 0}
 
+[hidden]{display:none!important}
+.why[hidden]{display:none!important}
 </style>
 
 <style id="palette-bleu-petrole-mini-prof">
@@ -1957,6 +1959,65 @@ function exerciceCollegeChapitreCible(matiere,lecon){
 }
 var exercicePratiqueCollegeBase=exercicePratiqueCollege;
 exercicePratiqueCollege=function(matiere,lecon){
+ var nom=String(matiere&&matiere.n||'').toLowerCase();
+ var id=String(matiere&&matiere.id||'').toLowerCase();
+ var titre=String(lecon&&lecon[0]||'');
+ var t=titre.toLowerCase();
+ var pack=null;
+ function set(e,c){pack={exercice:e,correction:c};}
+ // Priorité aux disciplines dont le nom contient « physique » (EPS ne doit pas
+ // être interprétée comme Physique-Chimie) et aux chapitres à mots-clés ambigus.
+ if(/^eps_/.test(id)||/éducation physique et sportive/.test(nom)){
+  if(/coopérer|coopérer|règles|arbitr|responsabilités/.test(t))set('Pendant un match, un partenaire est démarqué mais un adversaire bloque la passe directe. Décris deux informations à observer, propose une décision collective et explique comment respecter l’arbitrage.','Il faut observer le placement des partenaires, des adversaires et les espaces libres. On peut communiquer, proposer un déplacement ou conserver le ballon si la passe est risquée. L’arbitrage doit être accepté ; en cas de désaccord, on échange calmement sans interrompre le jeu. La coopération repose sur la communication, le respect des rôles et des règles.');
+  else if(/progrès|performance|projet de performance|mesurer/.test(t))set('Lors de trois courses de 400 m, une élève réalise 1 min 52 s, puis 1 min 48 s, puis 1 min 50 s. Calcule l’écart entre son meilleur et son moins bon temps et propose une méthode fiable pour suivre ses progrès.','Le meilleur temps est 1 min 48 s et le moins bon 1 min 52 s : l’écart est de 4 secondes. Pour suivre les progrès, on répète les mesures dans des conditions comparables, on note les résultats et on tient compte de la récupération. Une seule performance ne suffit pas à établir une tendance.');
+  else if(/santé|intégrité|récupération|sécurité/.test(t))set('Après un effort intense, un élève reste essoufflé et ressent une douleur inhabituelle. Décris les mesures de récupération adaptées et explique pourquoi il ne doit pas forcer.','Il doit réduire ou arrêter l’effort, prévenir l’enseignant et signaler la douleur. Le retour au calme, le repos et une hydratation adaptée favorisent la récupération. Une douleur inhabituelle ne doit pas être ignorée : la sécurité et l’intégrité physique priment sur la performance.');
+  else if(/émotions|décider/.test(t))set('Lors d’un match serré, un joueur commet une erreur et s’énerve contre un partenaire. Propose une stratégie pour maîtriser ses émotions et prendre une décision utile à l’action suivante.','Le joueur peut prendre un temps bref pour respirer, reconnaître l’erreur sans accuser un partenaire et se recentrer sur une information de jeu : placement, adversaire ou espace libre. Il choisit ensuite une action simple et communique de façon constructive. Maîtriser ses émotions aide à conserver une décision adaptée.');
+  else set('Avant une course de 8 minutes, un élève démarre immédiatement à son allure maximale et doit ralentir après 2 minutes. Propose un échauffement progressif et une répartition de l’effort pour terminer la course.','Un échauffement progressif augmente peu à peu la sollicitation cardio-respiratoire et prépare les muscles et les articulations. Il faut partir à une allure maîtrisée, la stabiliser puis accélérer éventuellement en fin d’effort. La récupération comprend un retour au calme, une hydratation adaptée et l’observation des sensations.');
+  return pack;
+ }
+ if(/espagnol/.test(nom)){
+  if(/se présenter/.test(t))set('Présente-toi en espagnol en quatre phrases : nom, âge, ville et goût personnel. Utilise « llamarse », « tener », « vivir » et « gustar ».','Exemple : « Me llamo Ana. Tengo trece años. Vivo en Tours. Me gusta la música. » « Me llamo » donne le nom ; « tengo » exprime l’âge ; « vivo » indique le lieu de résidence ; « me gusta » introduit ce qui plaît.');
+  else if(/décrire une personne|famille/.test(t))set('Décris en espagnol une personne de ta famille en quatre phrases : lien familial, apparence, caractère et âge. Utilise un adjectif accordé et un déterminant possessif.','Exemple : « Mi hermana se llama Lucía. Tiene doce años. Es alta y simpática. Tiene el pelo castaño. » « Mi » est un possessif ; « alta » s’accorde au féminin singulier avec « hermana » ; « simpática » décrit son caractère.');
+  else if(/habitudes|loisirs/.test(t))set('Rédige quatre phrases en espagnol sur tes habitudes : une activité quotidienne, un loisir, une fréquence et une activité que tu ne fais jamais. Utilise le présent et « todos los días », « a menudo » ou « nunca ».','Exemple : « Todos los días voy al colegio. A menudo juego al fútbol. Los sábados leo. Nunca veo la televisión por la mañana. » Les verbes sont conjugués au présent selon leur sujet ; les expressions de fréquence précisent la régularité.');
+  else if(/situer un lieu|chemin|itinéraire/.test(t))set('Un touriste cherche la bibliothèque. En espagnol, indique qu’elle est en face de la mairie, puis donne deux indications : tourner à droite et continuer tout droit.','Exemple : « La biblioteca está enfrente del ayuntamiento. Gira a la derecha y sigue todo recto. » « Está » situe le lieu ; « enfrente de » signifie en face de ; « gira » et « sigue » sont des impératifs pour donner des indications.');
+  else if(/événement au passé/.test(t))set('Raconte en espagnol une sortie passée en trois phrases. Utilise deux verbes au pretérito indefinido pour les actions terminées et un verbe à l’imperfecto pour décrire le contexte.','Exemple : « Ayer fui al museo. Hacía buen tiempo y las calles estaban tranquilas. Después visité una exposición. » « Fui » et « visité » présentent des actions terminées ; « hacía » et « estaban » décrivent le contexte.');
+  else if(/projet et une opinion/.test(t))set('Présente en espagnol un projet pour les prochaines vacances et donne ton opinion. Utilise « ir a + infinitif », « pienso que » et une justification avec « porque ».','Exemple : « Voy a visitar Sevilla. Pienso que será un viaje interesante porque quiero descubrir la ciudad. » « Voy a visitar » exprime un projet ; « pienso que » introduit une opinion ; « porque » donne une raison.');
+  else if(/cultures hispanophones/.test(t))set('Choisis une fête ou une tradition d’un territoire hispanophone. Présente le pays ou la région, décris une pratique et explique pourquoi il faut éviter de généraliser cette tradition à tout le monde hispanophone.','Une réponse précise nomme un territoire et replace la pratique dans son contexte. Le monde hispanophone rassemble de nombreux pays et régions : les traditions, les langues locales et les pratiques varient. Une tradition locale ne représente donc pas automatiquement toutes les populations hispanophones.');
+  else if(/argumenter|texte structuré/.test(t))set('Rédige en espagnol un court paragraphe donnant ton avis sur l’apprentissage des langues. Utilise une opinion, deux arguments et les connecteurs « primero », « además », « sin embargo » et « por último ».','Exemple : « En mi opinión, aprender idiomas es importante. Primero, permite comunicarse con otras personas. Además, ayuda a descubrir otras culturas. Sin embargo, requiere práctica. Por último, es una oportunidad para estudiar o trabajar en otro país. » Les connecteurs organisent le raisonnement et chaque argument doit soutenir l’opinion.');
+  else if(/vocabulaire de base/.test(t))set('Associe les expressions espagnoles à leur sens puis rédige une phrase avec chacune : “buenos días”, “por favor”, “gracias”, “¿dónde está…?” et “¿cuánto cuesta?”.','« Buenos días » signifie bonjour le matin ; « por favor », s’il vous plaît ; « gracias », merci ; « ¿dónde está…? », où se trouve… ? ; « ¿cuánto cuesta? », combien cela coûte-t-il ? Ces expressions servent à saluer, demander poliment, remercier, demander un lieu et demander un prix.');
+  if(pack)return pack;
+ }
+ if(/math/.test(nom)&&/transformations du plan/.test(t))set('Le point A a pour coordonnées (2 ; 1). On effectue une symétrie centrale de centre O, origine du repère. Détermine les coordonnées de A’, puis vérifie que O est le milieu de [AA’].','Une symétrie centrale de centre O transforme (x ; y) en (−x ; −y). Donc A’(−2 ; −1). Le milieu de A(2 ; 1) et A’(−2 ; −1) a pour coordonnées ((2−2)/2 ; (1−1)/2)=(0 ; 0) : c’est bien O.');
+ if(/sciences et technologie/.test(nom)&&/internet et données personnelles/.test(t))set('Un jeu en ligne demande le nom complet, l’adresse, la date de naissance et une photo pour créer un compte. Quelles informations sont personnelles ? Identifie deux risques et propose trois précautions avant de les communiquer.','Le nom complet, l’adresse, la date de naissance et la photo sont des données personnelles lorsqu’elles permettent d’identifier une personne. Leur diffusion peut faciliter l’usurpation d’identité, le profilage ou le contact non souhaité. Il faut vérifier la nécessité de chaque donnée, consulter les paramètres et la politique de confidentialité, choisir un pseudonyme lorsque c’est possible et demander conseil à un adulte avant de partager des informations sensibles.');
+ if(/anglais|english/.test(nom)){
+  if(/saluer et se présenter/.test(t))set('Complète ce mini-dialogue : “Hello! What’s your name?” “My name ___ Ben.” “How old ___ you?” “I ___ twelve.” Puis écris une formule pour dire au revoir.','Le dialogue devient : “My name is Ben.” “How old are you?” “I am twelve.” Pour dire au revoir, on peut écrire “Goodbye!” ou “See you!”. On utilise « is » avec « my name », « are » avec « you » et « am » avec « I ».');
+  else if(/nombres, jours et date/.test(t))set('Écris en toutes lettres en anglais : 14, 30, Monday et Friday. Puis complète : “Today is Monday. Tomorrow is ___.”','14 = fourteen ; 30 = thirty ; Monday et Friday sont les jours demandés. Après Monday vient Tuesday : “Tomorrow is Tuesday.” Les jours de la semaine prennent une majuscule en anglais.');
+  else if(/famille et descriptions/.test(t))set('Présente une famille à partir de ces informations : Emma est la sœur de Tom ; elle a 12 ans ; elle est grande et brune. Écris trois phrases en anglais et utilise un adjectif descriptif.','Exemple : “Emma is Tom’s sister. She is twelve years old. She is tall and has brown hair.” « Tom’s sister » exprime le lien familial ; « she » reprend Emma ; « tall » et « brown » décrivent son apparence.');
+  else if(/comprendre les consignes/.test(t))set('Associe les consignes à leur action : “Open your book”, “Underline the verb”, “Work in pairs”, “Listen carefully”. Explique en français ce que chaque consigne demande.','“Open your book” : ouvre ton livre. “Underline the verb” : souligne le verbe. “Work in pairs” : travaille à deux. “Listen carefully” : écoute attentivement. Ce sont des impératifs : le verbe est placé à la base verbale, sans sujet exprimé.');
+  else if(/déterminants possessifs|possessifs et la famille/.test(t))set('Complète avec my, your, his ou her : “Lucy loves ___ brother. Tom visits ___ grandmother. I do ___ homework. You take ___ bag.”','“Lucy loves her brother.” “Tom visits his grandmother.” “I do my homework.” “You take your bag.” Le déterminant possessif s’accorde avec le possesseur, pas avec l’objet possédé : her pour Lucy, his pour Tom, my pour I et your pour you.');
+  else if(/there is|prépositions de lieu/.test(t))set('Décris cette salle en anglais : un tableau est au-dessus du bureau, deux chaises sont à côté de la table et un sac est sous une chaise. Utilise there is, there are et trois prépositions de lieu.','“There is a board above the desk. There are two chairs next to the table. There is a bag under a chair.” « There is » s’emploie au singulier et « there are » au pluriel. « Above », « next to » et « under » situent les objets.');
+  else if(/présent en -ing|action en cours/.test(t))set('Observe la scène à cet instant : Anna lit, Ben écrit et deux élèves jouent dans la cour. Écris trois phrases en anglais au present continuous.','“Anna is reading.” “Ben is writing.” “Two students are playing in the playground.” Le present continuous se construit avec BE au présent + verbe en -ing. On utilise « is » avec Anna et Ben, « are » avec two students.');
+  else if(/people and characters|décrire une personne/.test(t))set('Décris un personnage fictif en anglais : il est courageux, a les cheveux courts et porte un manteau rouge. Écris trois phrases et distingue description physique et caractère.','Exemple : “He has short hair. He is wearing a red coat. He is brave.” « Short hair » et « a red coat » décrivent l’apparence ; « brave » décrit le caractère. « Is wearing » décrit ici ce qu’il porte dans la situation représentée.');
+  else if(/daily life|routines and time/.test(t))set('Raconte la journée de Sam en anglais : il se lève à 7 h, prend son petit-déjeuner à 7 h 30 et va à l’école à 8 h. Écris trois phrases au présent simple avec les heures.','“Sam gets up at seven o’clock. He has breakfast at half past seven. He goes to school at eight o’clock.” À la troisième personne du singulier, les verbes prennent généralement -s ou une forme particulière : has, goes.');
+  else if(/countries and landscapes|décrire un lieu/.test(t))set('Présente en anglais un paysage composé d’une montagne, d’une rivière et d’une forêt. Situe-le et ajoute deux adjectifs adaptés.','Exemple : “There is a high mountain behind the forest. A river runs through a beautiful valley.” « High » et « beautiful » sont des adjectifs descriptifs ; « behind » et « through » précisent la disposition spatiale.');
+  else if(/imaginary tales|contes et légendes/.test(t))set('Raconte en anglais le début d’un conte en trois phrases. Utilise “Once upon a time”, un personnage, un lieu et un événement déclencheur au prétérit.','Exemple : “Once upon a time, a young girl lived near a forest. One evening, she found a mysterious key. She decided to open an old door.” Les verbes « lived », « found » et « decided » sont au prétérit et font avancer le récit.');
+  else if(/arts and feelings|reacting to a work/.test(t))set('Décris une œuvre d’art en anglais en donnant une réaction personnelle. Utilise “I can see…”, “I think…” et un adjectif exprimant une émotion.','Exemple : “I can see a colourful painting. I think it is beautiful and surprising. It makes me feel happy.” « I can see » décrit ce qui est visible ; « I think » introduit une opinion ; les adjectifs expriment une appréciation.');
+  else if(/modaux/.test(t))set('Complète avec must, mustn’t, can ou should : “You ___ wear a helmet. You ___ run in the corridor. You ___ borrow this book. You ___ revise before the test.”','“You must wear a helmet” exprime une obligation ; “You mustn’t run in the corridor” une interdiction ; “You can borrow this book” une permission ; “You should revise before the test” un conseil. Le modal est suivi de la base verbale.');
+  else if(/voyages et innovation/.test(t))set('Un voyageur utilise une application pour trouver un train et traduire un panneau. Écris trois phrases en anglais : une sur le moyen de transport, une sur l’application et une sur l’avantage ou la limite de cette technologie.','Exemple : “I am travelling by train. I use an app to find the platform. Technology makes travelling easier, but I must check the information.” La réponse mobilise le vocabulaire du voyage et de la technologie et formule un avantage ainsi qu’une précaution.');
+  else if(/niveaux et compétences/.test(t))set('Présente en anglais trois compétences d’un élève : savoir nager, pouvoir utiliser un ordinateur et devoir améliorer son expression orale. Utilise can, know how to et need to.','Exemple : “I can use a computer. I know how to swim. I need to improve my speaking skills.” « Can » exprime une capacité ; « know how to » indique un savoir-faire ; « need to » exprime un besoin.');
+  else if(/exprimer le futur/.test(t))set('Complète avec will ou be going to : “Look at those clouds! It ___ rain.” “I think our team ___ win.” Explique la différence entre les deux choix.','“It is going to rain” convient car les nuages donnent un indice présent. “I think our team will win” exprime une prévision ou une opinion. « Be going to » sert souvent à annoncer une intention ou une prévision fondée sur un indice ; « will » exprime notamment une décision spontanée ou une prédiction.');
+  else if(/comprendre des documents authentiques/.test(t))set('Tu lis un court article anglais qui indique : “The city council will open a new cycle lane next month to reduce traffic.” Relève qui agit, ce qui va être fait, quand et dans quel but.','L’acteur est “the city council”. L’action est “open a new cycle lane”. Elle aura lieu “next month”. Le but est “to reduce traffic”. Pour comprendre un document, repère les informations explicites puis reformule-les sans ajouter d’informations absentes du texte.');
+  else if(/rédiger un texte structuré/.test(t))set('Rédige un court texte en anglais sur une sortie scolaire : présente le lieu, raconte deux activités au passé et termine par un bilan. Utilise “first”, “then” et “finally”.','Un texte structuré commence par situer la sortie, enchaîne les événements dans un ordre logique et se termine par un bilan. « First », « then » et « finally » organisent la chronologie. Les temps doivent rester cohérents et chaque phrase doit apporter une information nouvelle.');
+  else if(/exprimer son opinion|argumentation/.test(t))set('Réponds en anglais à la question : “Should students use smartphones at school?” Donne clairement ton opinion, deux raisons et une objection introduite par “however”.','Exemple : “In my opinion, students should use smartphones only for learning activities. First, phones can help them find information. However, they can also distract students. To conclude, clear rules are necessary.” La réponse défend une position, développe deux raisons et nuance le propos avec « however ».');
+  else if(/discours rapporté|reported speech/.test(t))set('Transforme au discours rapporté : “Mia says, ‘I am tired.’” Puis transforme : “Tom says, ‘I like science.’” Explique le changement des pronoms.','“Mia says that she is tired.” “Tom says that he likes science.” Les pronoms changent pour correspondre à la personne dont on rapporte les paroles. Avec says au présent, le temps verbal peut rester identique ; avec said au passé, un recul des temps est souvent nécessaire.');
+  else if(/compréhension de documents/.test(t))set('Lis : “The museum is closed on Mondays. Visitors can book tickets online. Students under 18 pay half price.” Réponds : quel jour le musée est-il fermé ? Comment réserver ? Quel tarif s’applique aux moins de 18 ans ?','Le musée est fermé le lundi. Les visiteurs peuvent réserver leurs billets en ligne. Les moins de 18 ans paient la moitié du tarif. Chaque réponse reprend une information explicite du document ; il ne faut pas inventer d’autres conditions.');
+  else if(/se présenter et parler de son quotidien/.test(t))set('Présente-toi en anglais puis décris deux habitudes de ta journée. Utilise “My name is…”, “I live…”, “I usually…” et un marqueur de fréquence.','Exemple : “My name is Adam. I live in France. I usually get up at seven. I often read in the evening.” La première phrase présente l’identité, la deuxième le lieu de vie et les deux dernières les habitudes. « Usually » et « often » indiquent la fréquence.');
+  else if(/comprendre un document et rédiger/.test(t))set('Lis : “Tom takes the bus at 8 a.m. He arrives at school at half past eight. After school, he plays basketball.” Réponds : comment Tom va-t-il à l’école ? À quelle heure arrive-t-il ? Que fait-il après les cours ?','Tom va à l’école en bus. Il arrive à 8 h 30 (“half past eight”). Après les cours, il joue au basket. Les réponses reprennent les informations exactes du document et peuvent être reformulées en phrases complètes.');
+  else if(/verbes irréguliers et raconter un événement/.test(t))set('Complète au prétérit : “Yesterday, I ___ (go) to the park, ___ (see) my friends and ___ (eat) an ice cream.” Explique pourquoi ces verbes ne prennent pas -ed.','“Yesterday, I went to the park, saw my friends and ate an ice cream.” Go devient went, see devient saw et eat devient ate : ce sont des verbes irréguliers, leur prétérit doit être appris et ne se forme pas en ajoutant simplement -ed.');
+  else if(/lire, écouter et se présenter à l’oral/.test(t))set('Lis à voix haute : “Hello, my name is Lucy. I am twelve and I live near the school.” Puis réponds en anglais : quel âge a Lucy et où habite-t-elle ? Indique deux points à soigner à l’oral.','Lucy is twelve and she lives near the school. À l’oral, il faut articuler clairement les mots, respecter les groupes de sens et soigner l’intonation de la phrase. La compréhension se vérifie en retrouvant les deux informations explicites du texte.');
+  if(pack)return pack;
+ }
+ if(pack)return pack;
  var chapitreCible=exerciceCollegeChapitreCible(matiere,lecon);
  if(chapitreCible)return chapitreCible;
  var nom=String(matiere&&matiere.n||'').toLowerCase();
@@ -2515,7 +2576,15 @@ function texteEtudeEntrainement(matiere,lecon,exercice){
  }
  // Français : courts passages originaux construits pour faire observer la notion du chapitre.
  if(/français|lettres/.test(nom)){
-  if(/fonction|cod|coi|complément|nature et fonction/.test(t)){
+  if(/lire et comprendre un texte/.test(t)){
+   texte='À la sortie du collège, Lina remarqua un petit chien qui attendait près du portail. Elle s’approcha doucement, lut le numéro inscrit sur son collier et appela le propriétaire. Quelques minutes plus tard, une femme arriva, soulagée de retrouver son animal.';
+   aide='Repère les informations explicitement données et distingue-les des déductions que tu peux faire à partir des indices.';
+   activite('Qui est le personnage principal ? Où se trouve le chien ? Quelle information permet à Lina de retrouver sa propriétaire ? Distingue les faits écrits et une déduction possible.', 'Le personnage principal est Lina. Le chien attend près du portail du collège. Le numéro inscrit sur son collier permet de contacter sa propriétaire. On peut déduire que le chien s’est éloigné ou s’est perdu, mais le texte ne précise pas comment il est arrivé là : cette dernière idée est une interprétation, pas un fait explicitement raconté.');
+  }else if(/grammaire.*phrase et fonctions|phrase et fonctions/.test(t)){
+   texte='Les élèves attentifs relisent leur texte avant de le rendre. La professeure corrige les erreurs et explique les règles à la classe.';
+   aide='Repère les verbes conjugués, demande « qui est-ce qui ? » pour trouver le sujet et observe les groupes qui complètent le verbe.';
+   activite('Dans la première phrase, identifie le sujet, le verbe conjugué et le complément d’objet direct. Justifie chaque réponse.', 'Le sujet est « Les élèves attentifs » : ce sont eux qui relisent. Le verbe conjugué est « relisent ». Le COD est « leur texte » : il répond à la question « relisent quoi ? » et complète directement le verbe, sans préposition.');
+  }else if(/cod|coi|complément d\x27objet|complément du verbe|nature et fonction/.test(t)){
    texte='Le matin de la sortie, Lina prépare son sac et range soigneusement ses affaires. Elle confie ensuite son carnet à son camarade Sami. Dans le bus, les élèves parlent de la visite et observent les paysages. À l’arrivée, leur professeur leur présente le musée et leur distribue un plan.';
    aide='Observe les groupes qui complètent les verbes : certains sont reliés directement au verbe, d’autres sont introduits par une préposition.';
    activite('Dans le texte, relève deux COD et un COI. Pour chacun, indique le verbe qu’il complète et justifie la différence entre COD et COI.', 'Deux COD possibles : « son sac » complète directement « prépare » ; « ses affaires » complète directement « range ». Un COI : « à son camarade Sami » complète « confie » et est introduit par la préposition « à ». On peut aussi relever « le musée » après « présente » et « un plan » après « distribue » comme COD. Le COD est relié directement au verbe ; le COI est introduit par une préposition.');
@@ -2539,7 +2608,15 @@ function texteEtudeEntrainement(matiere,lecon,exercice){
    texte='La cour du collège devrait être davantage végétalisée. D’abord, les arbres apportent de l’ombre pendant les périodes chaudes. Ensuite, les plantations favorisent la présence d’insectes et d’oiseaux. Enfin, les élèves pourraient participer à leur entretien, ce qui donnerait un rôle concret à chacun dans la protection de l’environnement.';
    aide='Distingue l’idée défendue, les arguments qui la soutiennent et les exemples qui rendent ces arguments plus concrets.';
    activite('Quelle est la thèse défendue dans ce texte ? Relève les trois arguments qui la soutiennent et explique le rôle de la dernière proposition.', 'Thèse : « La cour du collège devrait être davantage végétalisée. » Premier argument : les arbres apportent de l’ombre pendant les périodes chaudes. Deuxième argument : les plantations favorisent la présence d’insectes et d’oiseaux. Troisième argument : les élèves peuvent participer à leur entretien. La proposition finale (« ce qui donnerait un rôle concret à chacun… ») précise l’effet éducatif attendu de cette participation.');
+  }else if(/subjonctif/.test(t)){
+   texte='Il faut que chacun prenne le temps de réfléchir avant de répondre. Bien que la consigne paraisse difficile, je souhaite que nous cherchions une solution ensemble. Le professeur demande que les élèves justifient leurs choix et qu’ils relisent leur travail.';
+   aide='Observe les expressions qui déclenchent le subjonctif et les formes verbales qui suivent que.';
+   activite('Relève cinq verbes au subjonctif dans le texte. Pour chacun, indique l’expression qui introduit la proposition et explique pourquoi le subjonctif est employé.', 'Les verbes sont « prenne », « paraisse », « cherchions », « justifient » et « relisent ». « Il faut que » exprime une nécessité ; « bien que » introduit une concession ; « je souhaite que » exprime un souhait ; « demande que » exprime une demande. Ces expressions appellent ici le subjonctif.');
   }else{
+   return '';
+  }
+  /* ancien texte générique supprimé : une activité de compréhension ne doit pas remplacer un exercice de grammaire ou de littérature sans rapport avec ce texte. */
+  if(false){
    texte='Au début du projet, la classe a choisi un sujet, réparti les recherches et confronté plusieurs idées. Chaque groupe a ensuite sélectionné des informations fiables, organisé ses arguments et rédigé un texte destiné à être compris par tous. La version finale a été relue pour améliorer la précision du vocabulaire et la construction des phrases.';
    aide='Relie les observations du passage aux notions du chapitre : '+notions.join('; ')+'. Appuie chaque réponse sur un élément précis du texte.';
    activite('Quelles sont les principales étapes du projet mené par la classe ? Explique comment la relecture améliore le texte final.', 'La classe commence par choisir un sujet, répartir les recherches et confronter les idées. Les groupes sélectionnent ensuite des informations fiables, organisent leurs arguments et rédigent un texte. La relecture finale permet d’améliorer la précision du vocabulaire et la construction des phrases : elle rend donc le texte plus clair et plus correct.');
@@ -2579,6 +2656,7 @@ function texteEtudeEntrainement(matiere,lecon,exercice){
    aide='Observe la proposition introduite par if et la forme verbale utilisée pour exprimer la conséquence.';
    activite('Selon le texte, que fera la classe s’il fait beau ? Que fera-t-elle s’il pleut ? Explique la construction utilisée pour exprimer ces deux possibilités futures.', 'S’il fait beau, la classe déjeunera dehors : « If the weather is sunny tomorrow, we will have lunch outside. » S’il pleut, elle restera dans la salle : « If it rains, we will stay in the classroom. » Pour une condition réelle ou possible dans le futur, on utilise généralement le présent simple après if et will dans la proposition principale.');
   }else{
+   return '';
    texte='Hello! My name is Alex and I live in a small town near Manchester. I usually walk to school with my sister. This year, we are working on a project about our town. We interview people, take photos and write short articles in English.';
    vocabulaire='usually : habituellement ; near : près de ; this year : cette année ; interview : interviewer ; town : ville.';
    aide='Lis le texte une première fois pour comprendre le sens général, puis repère les structures et le vocabulaire liés au chapitre : '+notions.join('; ')+'.';
@@ -2589,6 +2667,56 @@ function texteEtudeEntrainement(matiere,lecon,exercice){
  return '';
 }
 
+function actualiserAccesCorrectionEntrainement(index){
+ var zone=document.getElementById('reponse-entrainement-'+index);
+ var bouton=document.getElementById('voir-correction-entrainement-'+index);
+ if(!zone||!bouton)return;
+ var autorise=String(zone.value||'').trim().length>0||zone.getAttribute('data-validee')==='1';
+ bouton.disabled=!autorise;
+ bouton.setAttribute('aria-disabled',autorise?'false':'true');
+ bouton.title=autorise?'Afficher la correction':'Écris d’abord une réponse ou valide ton choix';
+}
+function gererEntreeEntrainement(event,index){
+ if(!event)return true;
+ if(event.key!=='Enter')return true;
+ if(event.shiftKey)return true;
+ if(event.isComposing||event.keyCode===229)return true;
+ event.preventDefault();
+ event.stopPropagation();
+ if(typeof event.stopImmediatePropagation==='function')event.stopImmediatePropagation();
+ validerReponseEntrainement(null,index);
+ return false;
+}
+function validerReponseEntrainement(event,index){
+ if(event){
+  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();event.stopPropagation();}
+  else if(event.type==='keydown')return;
+ }
+ var zone=document.getElementById('reponse-entrainement-'+index);
+ if(!zone)return;
+ if(!String(zone.value||'').trim()){
+  zone.setCustomValidity('Écris une réponse avant de la valider.');
+  if(typeof zone.reportValidity==='function')zone.reportValidity();
+  zone.focus();
+  return;
+ }
+ zone.setCustomValidity('');
+ zone.setAttribute('data-validee','1');
+ var bouton=document.getElementById('valider-reponse-entrainement-'+index);
+ if(bouton){bouton.textContent='✓ Réponse validée';bouton.disabled=true;}
+ actualiserAccesCorrectionEntrainement(index);
+}
+function toggleCorrectionEntrainement(index){
+ var zone=document.getElementById('reponse-entrainement-'+index);
+ var correction=document.getElementById('correction-entrainement-'+index);
+ var bouton=document.getElementById('voir-correction-entrainement-'+index);
+ if(!zone||!correction||!bouton)return;
+ if(!String(zone.value||'').trim()&&zone.getAttribute('data-validee')!=='1'){
+  actualiserAccesCorrectionEntrainement(index);zone.focus();return;
+ }
+ correction.hidden=!correction.hidden;
+ bouton.textContent=correction.hidden?'Voir la correction':'Masquer la correction';
+}
 function train(s){
  var h='',indexMatiere=S.indexOf(s),lecons=Array.isArray(s.f)?s.f:[],exercices=Array.isArray(s.x)?s.x:[];
  if(!lecons.length&&!exercices.length)return '<div class="card"><p>Aucun exercice n’est encore disponible pour cette matière.</p></div>';
@@ -2600,7 +2728,7 @@ function train(s){
   var documentEtude=texteEtudeEntrainement(s,lecons[k],e);
   var activiteEtude=texteEtudeEntrainement.activite;
   if(activiteEtude&&activiteEtude.question&&activiteEtude.correction){e=[activiteEtude.question,activiteEtude.correction];}
-  h+='<div class="card" id="exercice-entrainement-'+k+'"><h3>Chapitre '+(k+1)+' — '+echapperHTMLMini(titre)+'</h3>'+(documentEtude||'')+'<div class="training-question"><p><b>Consigne de l’exercice</b><br>'+echapperHTMLMini(e[0])+'</p></div><textarea id="reponse-entrainement-'+k+'" rows="3" placeholder="Écris ta réponse ici…" aria-label="Ta réponse pour '+echapperHTMLMini(titre)+'" style="width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><button class="tab" style="width:100%;margin-top:8px" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Voir la correction</button><div class="why" hidden>'+echapperHTMLMini(e[1])+'</div>'+(indexMatiere>=0&&k<lecons.length?'<button class="tab" style="width:100%;margin-top:8px" onclick="revoirLeconDepuisEntrainement('+indexMatiere+','+k+')">📖 Revoir cette partie de la leçon</button>':'')+'</div>';
+  h+='<div class="card" id="exercice-entrainement-'+k+'"><h3>Chapitre '+(k+1)+' — '+echapperHTMLMini(titre)+'</h3>'+(documentEtude||'')+'<div class="training-question"><p><b>Consigne de l’exercice</b><br>'+echapperHTMLMini(e[0])+'</p></div><label for="reponse-entrainement-'+k+'"><b>Ta réponse</b></label><textarea id="reponse-entrainement-'+k+'" rows="3" placeholder="Écris ta réponse ici…" aria-label="Ta réponse pour '+echapperHTMLMini(titre)+'" oninput="actualiserAccesCorrectionEntrainement('+k+')" style="width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><button id="valider-reponse-entrainement-'+k+'" type="button" class="go" style="width:100%;margin-top:8px" onclick="validerReponseEntrainement(null,'+k+')">Valider ma réponse</button><button id="voir-correction-entrainement-'+k+'" type="button" class="tab" style="width:100%;margin-top:8px" disabled aria-disabled="true" onclick="toggleCorrectionEntrainement('+k+')">Voir la correction</button><div id="correction-entrainement-'+k+'" class="why" hidden>'+echapperHTMLMini(e[1])+'</div>'+(indexMatiere>=0&&k<lecons.length?'<button class="tab" style="width:100%;margin-top:8px" onclick="revoirLeconDepuisEntrainement('+indexMatiere+','+k+')">📖 Revoir cette partie de la leçon</button>':'')+'</div>';
  }
  return h;
 }
@@ -3217,10 +3345,10 @@ function blocPistePedagogique(matiere,lecon){
 
 var retourEntrainementMini=null;
 function revoirLeconDepuisEntrainement(i,k){
- var reponses=[],corrections=[];
+ var reponses=[],corrections=[],validations=[];
  var cartes=app.querySelectorAll('[id^="exercice-entrainement-"]');
- cartes.forEach(function(c){var index=Number(c.id.replace('exercice-entrainement-',''));var zone=c.querySelector('textarea');var corr=c.querySelector('.why');reponses[index]=zone?zone.value:'';corrections[index]=corr?!corr.hidden:false;});
- retourEntrainementMini={matiere:i,chapitre:k,reponses:reponses,corrections:corrections};
+ cartes.forEach(function(c){var index=Number(c.id.replace('exercice-entrainement-',''));var zone=c.querySelector('textarea');var corr=c.querySelector('.why');reponses[index]=zone?zone.value:'';corrections[index]=corr?!corr.hidden:false;validations[index]=zone&&zone.getAttribute('data-validee')==='1';});
+ retourEntrainementMini={matiere:i,chapitre:k,reponses:reponses,corrections:corrections,validations:validations};
  openLesson(i,k);
 }
 function retournerEntrainementMini(){
@@ -3228,8 +3356,8 @@ function retournerEntrainementMini(){
  var contexte=retourEntrainementMini;
  retourEntrainementMini=null;
  subj(contexte.matiere,3);
- (contexte.reponses||[]).forEach(function(val,index){var zone=document.getElementById('reponse-entrainement-'+index);if(zone)zone.value=val;});
- (contexte.corrections||[]).forEach(function(visible,index){var carte=document.getElementById('exercice-entrainement-'+index),corr=carte&&carte.querySelector('.why');if(corr)corr.hidden=!visible;});
+ (contexte.reponses||[]).forEach(function(val,index){var zone=document.getElementById('reponse-entrainement-'+index);if(zone){zone.value=val;if(contexte.validations&&contexte.validations[index])zone.setAttribute('data-validee','1');actualiserAccesCorrectionEntrainement(index);var valider=document.getElementById('valider-reponse-entrainement-'+index);if(valider&&zone.getAttribute('data-validee')==='1'){valider.textContent='✓ Réponse validée';valider.disabled=true;}}});
+ (contexte.corrections||[]).forEach(function(visible,index){var carte=document.getElementById('exercice-entrainement-'+index),corr=carte&&carte.querySelector('.why'),btn=document.getElementById('voir-correction-entrainement-'+index);if(corr){corr.hidden=!visible;if(btn)btn.textContent=visible?'Masquer la correction':'Voir la correction';}});
  var cible=document.getElementById('exercice-entrainement-'+contexte.chapitre);
  if(cible&&typeof cible.scrollIntoView==='function')cible.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -3321,7 +3449,11 @@ function ask(){
  app.innerHTML=h;corrigerBalisesAffichees(app);window.scrollTo(0,0);
  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){pick(b,q)}});startT(q)}
 function pick(b,q){
- stopT();var all=document.querySelectorAll(".opt"),good=b?b.dataset.r==="1":false;
+ stopT();
+ // L'explication ne doit apparaître qu'après une sélection effective.
+ // L'expiration du chronomètre ne valide pas une réponse à la place de l'élève.
+ if(!b){var retour=document.getElementById("fb");if(retour)retour.innerHTML='<div class="exp"><b>Temps écoulé.</b> La correction reste masquée. Sélectionne une réponse pour la valider et afficher l’explication.</div>';var chrono=document.getElementById("tm");if(chrono)chrono.textContent="Temps écoulé";return;}
+ var all=document.querySelectorAll(".opt"),good=b.dataset.r==="1";
  if(good)sc++;
  Array.prototype.forEach.call(all,function(x){x.disabled=true;if(x.dataset.r==="1")x.classList.add("ok")});
  if(!good&&b)b.classList.add("ko");

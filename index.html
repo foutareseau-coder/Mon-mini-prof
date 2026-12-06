@@ -2463,10 +2463,22 @@ function formaterReponseIA(message){
  // Sécuriser le texte avant insertion dans la bulle HTML.
  s=s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
- // Conserver les délimiteurs TeX : MathJax les transforme en vraies formules.
- // Si Gemini oublie les délimiteurs autour d'une fraction simple, on les ajoute.
+ // Normaliser les délimiteurs mathématiques de Gemini.
+ // MathJax est configuré pour \(...\) et \[...\] ; on convertit donc
+ // les formats dollar en délimiteurs TeX standards avant le rendu.
+ // Les doubles dollars sont traités avant les dollars simples.
+ s=s.replace(/\$\$([\s\S]+?)\$\$/g, function(_, formule){
+  return formule.trim() ? "\\[" + formule + "\\]" : "";
+ });
+ s=s.replace(/(^|[^\\])\$([^\n$]+?)\$(?!\$)/g, function(_, avant, formule){
+  return avant + (formule.trim() ? "\\(" + formule + "\\)" : "");
+ });
+ // Éliminer les délimiteurs dollar isolés ou les blocs mathématiques vides.
+ s=s.replace(/\$\s*\$/g, "");
+ s=s.replace(/\$/g, "");
+ // Si Gemini oublie les délimiteurs autour d'une fraction simple, les ajouter.
  s=s.split("\n").map(function(ligne){
-  if(ligne.indexOf("\\(")!==-1 || ligne.indexOf("\\[")!==-1 || ligne.indexOf("$$")!==-1)return ligne;
+  if(ligne.indexOf("\\(")!==-1 || ligne.indexOf("\\[")!==-1)return ligne;
   return ligne.replace(/(\\(?:dfrac|tfrac|frac)\{[^{}]+\}\{[^{}]+\})/g,"\\($1\\)");
  }).join("\n");
  s=s.replace(/\\([.!?])/g,"$1");

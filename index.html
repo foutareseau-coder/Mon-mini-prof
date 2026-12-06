@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+a<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -505,7 +505,12 @@ hr{border-color:#E8D8B8}
 #cover .start-btn{margin:auto auto 0!important;align-self:center;flex:0 0 auto;min-width:190px}
 @media(max-height:620px){#cover .cover-card{padding-top:12px!important}#cover .cover-card:before{margin-bottom:8px}#cover .cover-logo{width:76px;height:76px}#cover h1{font-size:clamp(30px,6vw,42px)!important;margin:6px 0!important}#cover p{font-size:15px!important;margin:4px 0 8px}#cover .start-btn{padding:10px 28px!important}}
 </style>
-<style id="mmprof-privacy-note-style">.ia-privacy-note{font-size:.9rem;line-height:1.45;padding:10px 12px;border-left:3px solid #b87548;border-radius:8px;background:#fff8ed;color:#35464a;margin:10px 0 14px}</style>
+<style id="mmprof-privacy-note-style">.ia-privacy-note{font-size:.9rem;line-height:1.45;padding:10px 12px;border-left:3px solid #b87548;border-radius:8px;background:#fff8ed;color:#35464a;margin:10px 0 14px}
+.answer-feedback{margin-top:10px;padding:12px;border-radius:10px;font-weight:600;border:1px solid var(--line)}
+.answer-feedback.positif{background:#e8f6ec;color:#176534;border-color:#9bd3aa}
+.answer-feedback.attention{background:#fff3df;color:#8a4b08;border-color:#edc27f}
+.answer-feedback.neutre{background:var(--bg);color:var(--ink)}
+</style>
 </head>
 <body>
 <div id="cover"></div>
@@ -2687,11 +2692,18 @@ function gererEntreeEntrainement(event,index){
  validerReponseEntrainement(null,index);
  return false;
 }
+function analyserReponseEntrainement(reponse,attendu){
+ var normaliser=function(t){return String(t||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9,./-]+/g,' ')};
+ var stop=new Set(('avec dans pour que qui quoi dont une des les aux leur leurs cette cela donc alors ainsi comme plus moins tres sont etre avoir faire peut peuvent doit doivent selon entre apres avant aussi chaque deux trois premier premiere exemple reponse attendu eleve texte phrase indique expliquer donner relever calculer resultat parce cette celui celle elles ils nous vous').split(' '));
+ var a=normaliser(attendu),b=normaliser(reponse),tokens=a.split(/\s+/).filter(function(w){return (w.length>=4||/^\d+(?:[.,]\d+)?$/.test(w))&&!stop.has(w)});
+ var uniques=[];tokens.forEach(function(w){if(uniques.indexOf(w)<0)uniques.push(w)});
+ if(!uniques.length)return {niveau:'neutre',message:'Ta réponse est enregistrée. Compare-la avec la correction pour vérifier les éléments attendus.'};
+ var trouves=uniques.filter(function(w){return (' '+b+' ').indexOf(' '+w+' ')>=0});
+ var taux=trouves.length/uniques.length;
+ if(taux>=0.45&&trouves.length>=2)return {niveau:'positif',message:'Bonne réponse probable : plusieurs éléments importants de la correction sont présents dans ta réponse ('+trouves.length+'/'+uniques.length+'). Vérifie tout de même la précision du raisonnement.'};
+ return {niveau:'attention',message:'Réponse à revoir : certains éléments attendus semblent manquer ('+trouves.length+'/'+uniques.length+' mots-clés repérés). Ouvre la correction et complète ton raisonnement.'};
+}
 function validerReponseEntrainement(event,index){
- if(event){
-  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();event.stopPropagation();}
-  else if(event.type==='keydown')return;
- }
  var zone=document.getElementById('reponse-entrainement-'+index);
  if(!zone)return;
  if(!String(zone.value||'').trim()){
@@ -2702,6 +2714,14 @@ function validerReponseEntrainement(event,index){
  }
  zone.setCustomValidity('');
  zone.setAttribute('data-validee','1');
+ var correction=document.getElementById('correction-entrainement-'+index);
+ var retour=document.getElementById('retour-reponse-entrainement-'+index);
+ if(retour){
+  var bilan=analyserReponseEntrainement(zone.value,correction?correction.textContent:'');
+  retour.className='answer-feedback '+bilan.niveau;
+  retour.textContent=bilan.message;
+  retour.hidden=false;
+ }
  var bouton=document.getElementById('valider-reponse-entrainement-'+index);
  if(bouton){bouton.textContent='✓ Réponse validée';bouton.disabled=true;}
  actualiserAccesCorrectionEntrainement(index);
@@ -2728,7 +2748,7 @@ function train(s){
   var documentEtude=texteEtudeEntrainement(s,lecons[k],e);
   var activiteEtude=texteEtudeEntrainement.activite;
   if(activiteEtude&&activiteEtude.question&&activiteEtude.correction){e=[activiteEtude.question,activiteEtude.correction];}
-  h+='<div class="card" id="exercice-entrainement-'+k+'"><h3>Chapitre '+(k+1)+' — '+echapperHTMLMini(titre)+'</h3>'+(documentEtude||'')+'<div class="training-question"><p><b>Consigne de l’exercice</b><br>'+echapperHTMLMini(e[0])+'</p></div><label for="reponse-entrainement-'+k+'"><b>Ta réponse</b></label><textarea id="reponse-entrainement-'+k+'" rows="3" placeholder="Écris ta réponse ici…" aria-label="Ta réponse pour '+echapperHTMLMini(titre)+'" oninput="actualiserAccesCorrectionEntrainement('+k+')" style="width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><button id="valider-reponse-entrainement-'+k+'" type="button" class="go" style="width:100%;margin-top:8px" onclick="validerReponseEntrainement(null,'+k+')">Valider ma réponse</button><button id="voir-correction-entrainement-'+k+'" type="button" class="tab" style="width:100%;margin-top:8px" disabled aria-disabled="true" onclick="toggleCorrectionEntrainement('+k+')">Voir la correction</button><div id="correction-entrainement-'+k+'" class="why" hidden>'+echapperHTMLMini(e[1])+'</div>'+(indexMatiere>=0&&k<lecons.length?'<button class="tab" style="width:100%;margin-top:8px" onclick="revoirLeconDepuisEntrainement('+indexMatiere+','+k+')">📖 Revoir cette partie de la leçon</button>':'')+'</div>';
+  h+='<div class="card" id="exercice-entrainement-'+k+'"><h3>Chapitre '+(k+1)+' — '+echapperHTMLMini(titre)+'</h3>'+(documentEtude||'')+'<div class="training-question"><p><b>Consigne de l’exercice</b><br>'+echapperHTMLMini(e[0])+'</p></div><label for="reponse-entrainement-'+k+'"><b>Ta réponse</b></label><textarea id="reponse-entrainement-'+k+'" rows="3" placeholder="Écris ta réponse ici…" aria-label="Ta réponse pour '+echapperHTMLMini(titre)+'" oninput="actualiserAccesCorrectionEntrainement('+k+')" style="width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><button id="valider-reponse-entrainement-'+k+'" type="button" class="go" style="width:100%;margin-top:8px" onclick="validerReponseEntrainement(null,'+k+')">Valider ma réponse</button><div id="retour-reponse-entrainement-'+k+'" class="answer-feedback" hidden aria-live="polite"></div><button id="voir-correction-entrainement-'+k+'" type="button" class="tab" style="width:100%;margin-top:8px" disabled aria-disabled="true" onclick="toggleCorrectionEntrainement('+k+')">Voir la correction</button><div id="correction-entrainement-'+k+'" class="why" hidden>'+echapperHTMLMini(e[1])+'</div>'+(indexMatiere>=0&&k<lecons.length?'<button class="tab" style="width:100%;margin-top:8px" onclick="revoirLeconDepuisEntrainement('+indexMatiere+','+k+')">📖 Revoir cette partie de la leçon</button>':'')+'</div>';
  }
  return h;
 }

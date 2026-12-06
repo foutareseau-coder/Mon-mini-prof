@@ -1105,10 +1105,11 @@ var S5=[{"id":"maths_5e","n":"Mathématiques","c":"#2563eb","f":[["Nombres relat
 function ajouterChapitreAudit(id, titre, notions, html, exercice, correction, question, options, reponse, explication){
  var m=S5.find(function(x){return x.id===id;}); if(!m) return;
  m.f=m.f||[]; m.x=m.x||[]; m.q=m.q||[];
- while(m.x.length<m.f.length){var old=m.f[m.x.length];m.x.push(['Applique la notion « '+old[0]+' » à une situation concrète et justifie ta démarche.', 'La correction doit définir la notion, exploiter les données et justifier chaque étape.']);}
- while(m.q.length<m.f.length){var oldq=m.f[m.q.length], bonneq=Array.isArray(oldq[1])?oldq[1][0]:String(oldq[1]||'');m.q.push(['Quelle proposition correspond au cours « '+oldq[0]+' » ?',[bonneq,'Une réponse sans lien avec les notions étudiées.','Une opinion sans justification.'],0,'La bonne réponse reprend une connaissance centrale du chapitre.']);}
  if(m.f.some(function(x){return x[0]===titre;})) return;
- m.f.push([titre,notions,html]); m.x.push([exercice,correction]);
+ // Ne pas fabriquer de questions génériques pour combler artificiellement une banque de quiz.
+ // Les exercices sont ensuite associés à chaque chapitre par completerBanquesExercicesCollege().
+ m.f.push([titre,notions,html]);
+ m.x.push([exercice,correction]);
  m.q.push([question,options,reponse,explication]);
 }
 function ficheAudit(titre,notions,exemple,methode,retenir){
@@ -1242,6 +1243,27 @@ function exempleConcretLyc(matiere,titre){
 function exerciceCorrectionConcretLyc(matiere,titre,objectif,notions){
  var m=String(matiere||'').toLowerCase(),t=String(titre||'').toLowerCase();
  var R=[
+  [/math/.test(m)&&/^dérivation$/.test(t),{e:"On considère f(x)=x³−3x²+2. 1) Calcule f'(x). 2) Détermine les abscisses où la tangente est horizontale. 3) Étudie le signe de f'(x) sur ℝ et déduis les variations de f.",c:"f'(x)=3x²−6x=3x(x−2). La dérivée s’annule en 0 et 2. Elle est positive sur ]−∞;0[, négative sur ]0;2[, puis positive sur ]2;+∞[. La fonction croît, décroît puis croît. Les valeurs aux points critiques sont f(0)=2 et f(2)=−2 : maximum local en 0 et minimum local en 2."}],
+  [/math/.test(m)&&/^fonction exponentielle$/.test(t),{e:"Une population bactérienne est modélisée par N(t)=500e^(0,2t), où t est exprimé en heures. Calcule N(0), N(5), puis détermine le temps nécessaire pour que la population double.",c:"N(0)=500. N(5)=500e¹≈1 359 bactéries. Pour le doublement, 500e^(0,2t)=1 000, donc e^(0,2t)=2. En prenant le logarithme : 0,2t=ln 2, soit t=ln 2/0,2≈3,47 h. Le modèle suppose un taux de croissance relatif constant."}],
+  [/math/.test(m)&&/^limites de fonctions$/.test(t),{e:"Étudie la limite de f(x)=(3x²−2x+1)/(x²+4) lorsque x tend vers +∞. Déduis l’existence éventuelle d’une asymptote horizontale.",c:"On divise le numérateur et le dénominateur par x² : f(x)=(3−2/x+1/x²)/(1+4/x²). Lorsque x tend vers +∞, les termes en 1/x et 1/x² tendent vers 0. La limite vaut donc 3. La droite y=3 est une asymptote horizontale en +∞."}],
+  [/math/.test(m)&&/^fonction logarithme$/.test(t),{e:"Résous ln(x−1)=2 et précise le domaine de définition de l’expression. Vérifie ensuite la solution obtenue.",c:"Il faut x−1>0, donc x>1. En appliquant l’exponentielle aux deux membres : x−1=e², d’où x=1+e²≈8,39. Vérification : ln((1+e²)−1)=ln(e²)=2. La solution appartient bien au domaine."}],
+  [/math/.test(m)&&/^continuité et théorème des valeurs intermédiaires$/.test(t),{e:"Une fonction f est continue sur [1;4], avec f(1)=−2 et f(4)=5. Que permet d’affirmer le théorème des valeurs intermédiaires au sujet de l’équation f(x)=0 ?",c:"Comme f est continue sur [1;4] et que 0 est compris entre −2 et 5, le théorème des valeurs intermédiaires garantit l’existence d’au moins un réel c dans [1;4] tel que f(c)=0. Il ne garantit pas à lui seul l’unicité de cette solution."}],
+  [/physique|chimie/.test(m)&&/^mouvement et interactions$/.test(t),{e:"Un chariot de masse 2,0 kg subit une force horizontale de traction de 10 N et une force de frottement de 4 N, opposée au mouvement. Calcule la résultante horizontale puis l’accélération dans un référentiel galiléen.",c:"La résultante horizontale vaut 10−4=6 N dans le sens du mouvement. Avec la deuxième loi de Newton, a=ΣF/m=6/2,0=3,0 m·s⁻². Il faut additionner les forces vectoriellement et préciser le sens de l’accélération."}],
+  [/physique|chimie/.test(m)&&/^mécanique et mouvements$/.test(t),{e:"Un projectile est lancé horizontalement à 12 m·s⁻¹ depuis une hauteur de 20 m. En négligeant les frottements et avec g=9,81 m·s⁻², calcule la durée de chute puis la portée horizontale.",c:"Verticalement, 20=½gt², donc t=√(40/9,81)≈2,02 s. Horizontalement, la vitesse reste constante : x=12×2,02≈24,2 m. La portée est d’environ 24 m. Le modèle suppose des frottements négligeables."}],
+  [/numérique|informatique|nsi|snt/.test(m)&&/^internet et réseaux$/.test(t),{e:"Un ordinateur doit communiquer avec un serveur situé sur un autre réseau. Explique le rôle de l’adresse IP, du routeur et du protocole TCP dans cet échange.",c:"L’adresse IP identifie l’interface destinataire. Les routeurs acheminent les paquets entre réseaux selon les informations de routage. TCP établit une communication fiable, ordonne les données et permet de détecter les pertes. Ces fonctions sont complémentaires et interviennent à des niveaux différents."}],
+  [/numérique|informatique|nsi|snt/.test(m)&&/^web et information$/.test(t),{e:"Un navigateur demande une page à l’adresse https://exemple.fr/accueil. Identifie le nom de domaine, le protocole et le rôle du serveur Web dans l’échange.",c:"Le nom de domaine est exemple.fr ; HTTPS est le protocole utilisé pour l’échange sécurisé. Le navigateur envoie une requête au serveur Web, qui renvoie une réponse contenant la ressource demandée, par exemple un document HTML. Le Web est un service qui fonctionne au-dessus d’Internet."}],
+  [/numérique|informatique|nsi|snt/.test(m)&&/^données structurées$/.test(t),{e:"On veut enregistrer des élèves avec les champs nom, classe et moyenne. Propose une structure de données adaptée à plusieurs élèves et explique pourquoi les noms de champs doivent être explicites.",c:"On peut utiliser une table ou une liste d’enregistrements, chaque enregistrement contenant nom, classe et moyenne. Des champs explicites donnent un sens stable aux valeurs et facilitent le tri, la recherche et la validation. Il faut aussi préciser les types attendus et gérer les valeurs manquantes."}],
+  [/numérique|informatique|nsi|snt/.test(m)&&/^photographie numérique et géolocalisation$/.test(t),{e:"Une photo numérique mesure 4 000 pixels de large et 3 000 pixels de haut. Calcule le nombre total de pixels. Explique ensuite pourquoi les métadonnées EXIF peuvent poser un problème de confidentialité.",c:"Le nombre de pixels est 4 000×3 000=12 000 000, soit 12 mégapixels. Les métadonnées EXIF peuvent contenir la date, le modèle de l’appareil ou la position GPS. Avant de partager une image, il faut vérifier et, si nécessaire, supprimer les informations de localisation."}],
+  [/numérique|informatique|nsi|snt/.test(m)&&/^réseaux sociaux et cybersécurité$/.test(t),{e:"Un utilisateur reçoit un message qui imite le service de messagerie et lui demande de confirmer son mot de passe via un lien. Identifie les indices d’hameçonnage et décris la conduite à tenir.",c:"La demande urgente de mot de passe, le lien inattendu et l’expéditeur à vérifier sont des indices d’hameçonnage. Il ne faut pas cliquer ni saisir ses identifiants. On vérifie l’adresse du service par un canal officiel, on signale le message et on change le mot de passe si des données ont été communiquées."}],
+  [/numérique|informatique|nsi/.test(m)&&/^structures de données$/.test(t),{e:"On doit gérer les demandes d’impression dans l’ordre d’arrivée et permettre d’annuler la dernière action effectuée dans un logiciel. Quelle structure choisir pour chaque besoin ? Justifie.",c:"Une file convient aux demandes d’impression : premier entré, premier sorti (FIFO). Une pile convient à l’annulation de la dernière action : dernier entré, premier sorti (LIFO). Le choix dépend de l’ordre dans lequel les éléments doivent être traités."}],
+  [/numérique|informatique|nsi/.test(m)&&/^algorithmique$/.test(t),{e:"Une liste triée contient 1 024 valeurs. Compare le nombre maximal de comparaisons d’une recherche séquentielle et d’une recherche dichotomique. Précise la condition nécessaire à la seconde méthode.",c:"La recherche séquentielle peut examiner 1 024 valeurs : son coût est proportionnel à n. La recherche dichotomique divise l’intervalle par deux à chaque étape ; 2¹⁰=1 024, donc environ 10 comparaisons suffisent. Elle exige une liste triée et un accès adapté à l’élément médian."}],
+  [/numérique|informatique|nsi/.test(m)&&/^bases de données$/.test(t),{e:"Dans une table Élèves(id, nom, classe, moyenne), écris une requête SQL qui affiche le nom et la moyenne des élèves de 1re ayant une moyenne supérieure ou égale à 12, triés par moyenne décroissante.",c:"SELECT nom, moyenne FROM Élèves WHERE classe = '1re' AND moyenne >= 12 ORDER BY moyenne DESC; SELECT choisit les colonnes, FROM la table, WHERE filtre les lignes et ORDER BY trie le résultat par moyenne décroissante."}],
+  [/numérique|informatique|nsi/.test(m)&&/^architecture et réseaux$/.test(t),{e:"Lorsqu’un paquet traverse plusieurs réseaux, explique pourquoi il peut passer par plusieurs routeurs et ce que fait chaque routeur avant de le transmettre.",c:"Chaque routeur examine l’adresse IP de destination, consulte sa table de routage et transmet le paquet vers le prochain saut adapté. Le trajet peut comporter plusieurs réseaux et routeurs avant d’atteindre le destinataire. Le routage choisit un chemin ; il ne signifie pas que tous les paquets empruntent nécessairement la même route."}],
+  [/numérique|informatique|nsi/.test(m)&&/^structures de données avancées$/.test(t),{e:"Un réseau de villes est représenté par des sommets et des arêtes. Explique comment un graphe modélise ce réseau et donne une différence entre un graphe orienté et non orienté.",c:"Chaque ville est représentée par un sommet et chaque liaison par une arête. Dans un graphe non orienté, la relation est réciproque ; dans un graphe orienté, chaque arc possède un sens, comme une rue à sens unique. Les poids peuvent représenter une distance ou un coût."}],
+  [/numérique|informatique|nsi/.test(m)&&/^bases de données et sql$/.test(t),{e:"À partir d’une table Commandes(id, client, montant, date_commande), écris une requête qui affiche le client et le montant des commandes supérieures à 100 €, de la plus récente à la plus ancienne.",c:"SELECT client, montant FROM Commandes WHERE montant > 100 ORDER BY date_commande DESC; WHERE sélectionne les commandes dont le montant dépasse 100 ; ORDER BY trie les dates par ordre décroissant."}],
+  [/numérique|informatique|nsi/.test(m)&&/^algorithmique et complexité$/.test(t),{e:"Un algorithme parcourt une liste de n éléments une seule fois. Donne son ordre de complexité. Compare-le à un algorithme qui examine toutes les paires d’éléments.",c:"Le parcours simple effectue un nombre d’opérations proportionnel à n : complexité O(n). L’examen de toutes les paires demande environ n(n−1)/2 opérations : complexité O(n²). Lorsque n augmente, le second algorithme devient beaucoup plus coûteux."}],
+  [/numérique|informatique|nsi/.test(m)&&/^réseaux et protocoles$/.test(t),{e:"Décris le rôle du DNS, de TCP et de HTTPS lorsqu’un navigateur ouvre un site sécurisé à partir de son nom de domaine.",c:"Le DNS associe le nom de domaine à une adresse IP. TCP assure un transport fiable des données. HTTPS utilise HTTP avec un chiffrement TLS pour protéger les échanges entre le navigateur et le serveur. Ces protocoles ont des fonctions distinctes et complémentaires."}],
+  [/numérique|informatique|nsi/.test(m)&&/^programmation et mise au point$/.test(t),{e:"Un programme calcule la moyenne d’une liste mais échoue lorsque celle-ci est vide. Décris la correction à apporter et propose trois tests couvrant un cas vide, un cas courant et un cas minimal.",c:"Avant de diviser, le programme doit tester si la liste est vide. Si sa longueur est nulle, il renvoie un message ou un résultat défini ; sinon, il calcule somme/longueur. Tests : [] ; [12,14,16] donnant 14 ; [8] donnant 8. Ces tests couvrent un cas limite, un cas courant et un cas minimal."}],
   [/math/.test(m)&&/fonction|dérivation|variation/.test(t),{e:"On considère f(x)=x²−6x+8. 1) Calcule f(1), f(3) et f(5). 2) Factorise f(x). 3) Détermine les valeurs de x pour lesquelles f(x)=0. 4) À l’aide de la forme canonique ou de la dérivée, précise le minimum de f et sa valeur.",c:"1) f(1)=1−6+8=3 ; f(3)=9−18+8=−1 ; f(5)=25−30+8=3. 2) f(x)=(x−2)(x−4), donc les zéros sont 2 et 4. 3) La forme canonique est (x−3)²−1. Comme un carré est toujours positif ou nul, le minimum est −1, atteint pour x=3. Les calculs et la forme canonique se vérifient entre eux."}],
   [/math/.test(m)&&/suite/.test(t),{e:"Une association compte 120 adhérents en janvier et gagne 8 adhérents chaque mois. On note u₀=120 et uₙ₊₁=uₙ+8. Calcule u₁, u₂ et u₆, puis donne une expression de uₙ et interprète le résultat pour le sixième mois.",c:"La suite est arithmétique de raison 8. u₁=128, u₂=136 et u₆=120+6×8=168. La formule est uₙ=120+8n. Au rang 6, l'association compte 168 adhérents si l'augmentation reste constante. Le modèle suppose qu'aucun départ ne vient compenser les nouvelles adhésions."}],
   [/math/.test(m)&&/probabilit/.test(t),{e:"Dans un établissement, 40 % des élèves pratiquent un sport en club. Parmi eux, 30 % pratiquent la natation. On choisit un élève au hasard. Calcule la probabilité qu'il pratique la natation en club. Précise l'événement conditionnant.",c:"On note C : « pratiquer un sport en club » et N : « pratiquer la natation ». P(C)=0,40 et P_C(N)=0,30. Donc P(C∩N)=P(C)×P_C(N)=0,40×0,30=0,12. La probabilité cherchée est 12 %. Les 30 % concernent uniquement les élèves déjà inscrits en club, et non l'ensemble des élèves."}],
@@ -1451,15 +1473,18 @@ function detailLeconLyc(matiere,titre,objectif,notions){
   var activiteLitteraire=exerciceCorrectionConcretLyc(matiere,titre,objectif,notions);
   d.exercice=activiteLitteraire.e; d.correction=activiteLitteraire.c;
  }
+ // En physique-chimie, les chapitres de mouvement doivent avoir des tâches distinctes.
+ if(/physique|chimie/.test(m)&&/^(mouvement et interactions|mécanique et mouvements)$/.test(t)){
+  var activiteMecanique=exerciceCorrectionConcretLyc(matiere,titre,objectif,notions);
+  d.exercice=activiteMecanique.e; d.correction=activiteMecanique.c;
+ }
  d.correction=completerCorrectionLyc(matiere,titre,d.exercice,d.correction);
  // Le cours du lycée doit être spécifique au chapitre : on conserve le développement
  // disciplinaire, puis on rattache explicitement l'objectif et les connaissances annoncées.
  // Cela évite qu'un texte transversal remplace à lui seul le contenu du chapitre.
- var coursDetail=[
-  'OBJECTIF DU CHAPITRE : '+String(objectif||'').trim(),
-  'COURS — '+String(d.explication||'').trim(),
-  'CONNAISSANCES À MAÎTRISER : '+String(notions||'').trim()
- ].filter(function(v){return v.replace(/^[^:]+:\s*/,'').trim().length>0}).join('\n\n');
+ // L'objectif et les notions sont déjà affichés dans l'en-tête du cours
+ // (x[1][0] et x[1][1]). Ne pas les recopier une seconde fois dans le développement.
+ var coursDetail=String(d.explication||'').trim();
  var etapes=String(d.methode||'').split(/(?=\s*\d+\.\s*)/).map(function(v){return v.replace(/^\s*\d+\.\s*/,'').trim()}).filter(Boolean);
  var progression=etapes.length?'<ol class="teacher-step-list">'+etapes.map(function(v,j){return '<li class="teacher-step-item"><strong>Étape '+(j+1)+'.</strong> '+v+'</li>'}).join('')+'</ol>':'';
  var famille=/math/.test(m)?['Données','Propriété','Calcul','Résultat']:/physique|chimie/.test(m)?['Système','Grandeurs','Modèle','Conclusion']:/svt|sciences de la vie/.test(m)?['Observation','Mécanisme','Indices','Explication']:/ses|économ/.test(m)?['Acteurs','Mécanisme','Effets','Bilan']:/histoire|géographie|hggsp/.test(m)?['Document','Contexte','Analyse','Bilan']:/numérique|informatique|nsi|snt/.test(m)?['Entrées','Traitement','Test','Sortie']:['Question','Notions','Arguments','Conclusion'];
@@ -1653,6 +1678,26 @@ function appliquerExercicesLycCibles(){
  });});
 }
 appliquerExercicesLycCibles();
+// Garantie : une fiche d'entraînement existe pour chaque chapitre du lycée.
+// Les exercices déjà rédigés sont conservés ; seuls les trous sont complétés.
+function garantirExercicesLyceeParChapitre(){
+ ['Seconde','Première','Terminale'].forEach(function(niveau){
+  (LYCEE[niveau]||[]).forEach(function(matiere){
+   var lecons=Array.isArray(matiere.f)?matiere.f:[];
+   if(!Array.isArray(matiere.x))matiere.x=[];
+   lecons.forEach(function(lecon,i){
+    var e=matiere.x[i];
+    if(Array.isArray(e)&&String(e[0]||'').trim()&&String(e[1]||'').trim())return;
+    var objectif=Array.isArray(lecon[1])?String(lecon[1][0]||''):'';
+    var notions=Array.isArray(lecon[1])?lecon[1].slice(1).join(' '):'';
+    var r=exerciceCorrectionConcretLyc(matiere.n,lecon[0],objectif,notions);
+    matiere.x[i]=[r.e,r.c];
+   });
+   matiere.x.length=lecons.length;
+  });
+ });
+}
+garantirExercicesLyceeParChapitre();
 function enrichirExplicationsQuiz(){
  var catalogues=[S,S4,S6,S5,S3,LYCEE.Seconde,LYCEE.Première,LYCEE.Terminale],vus=[];
  catalogues.forEach(function(liste){(liste||[]).forEach(function(m){if(vus.indexOf(m)>=0)return;vus.push(m);(m.q||[]).forEach(function(q){
@@ -1804,8 +1849,116 @@ function exercicePratiqueCollege(matiere,lecon){
 }
 // Banque d'exercices détaillés par chapitre : les anciens exercices génériques sont remplacés
 // par une situation vérifiable et une correction qui explicite les étapes du raisonnement.
+function exerciceCollegeChapitreCible(matiere,lecon){
+ var m=String(matiere&&matiere.n||'').toLowerCase(),t=String(lecon&&lecon[0]||'').toLowerCase(),p=null;
+ function set(e,c){p={exercice:e,correction:c};}
+ if(/math/.test(m)){
+  if(/priorités et inéquations/.test(t))set('Un club dispose de 150 € pour acheter des ballons à 12 € pièce. Les frais fixes de livraison sont de 18 €. Écris une inéquation permettant de déterminer le nombre maximal de ballons achetables, puis résous-la.','On note n le nombre de ballons. Le coût est 12n + 18 et doit être inférieur ou égal à 150 : 12n + 18 ≤ 150, donc 12n ≤ 132 et n ≤ 11. Le club peut acheter au maximum 11 ballons. Le nombre doit être un entier naturel.');
+  else if(/nombres rationnels/.test(t))set('Une bouteille contient 3/4 L de jus. On sert 2/5 L. Quelle quantité reste-t-il ? Écris le calcul sous forme de fraction irréductible.','On calcule 3/4 − 2/5. Le dénominateur commun est 20 : 15/20 − 8/20 = 7/20. Il reste 7/20 L. Les fractions sont mises au même dénominateur avant la soustraction.');
+  else if(/statistiques et probabilités/.test(t))set('Une boîte contient 5 jetons rouges, 3 bleus et 2 verts. On tire un jeton au hasard. Calcule la probabilité d’obtenir un jeton bleu, puis celle de ne pas obtenir un jeton vert.','Il y a 10 jetons. P(bleu)=3/10. Ne pas obtenir un jeton vert signifie tirer rouge ou bleu : 5+3=8 jetons, donc P(non vert)=8/10=4/5. Le dénominateur correspond au nombre total d’issues équiprobables.');
+  else if(/opérations et calcul/.test(t))set('Une association commande 7 cartons contenant chacun 24 bouteilles. Elle distribue ensuite 38 bouteilles. Combien lui en reste-t-il ? Écris une expression avec des parenthèses et effectue le calcul.','Le nombre initial est 7 × 24 = 168 bouteilles. Après la distribution : 168 − 38 = 130. L’expression est (7 × 24) − 38 = 130. On effectue d’abord la multiplication, puis la soustraction.');
+  else if(/schéma.*triangle rectangle/.test(t))set('Un triangle ABC est rectangle en A. On donne AB = 6 cm et AC = 8 cm. Réalise un schéma codé, indique le côté opposé à l’angle droit, puis calcule BC.','Le côté opposé à l’angle droit est BC : c’est l’hypoténuse. D’après Pythagore, BC² = 6² + 8² = 36 + 64 = 100. Donc BC = 10 cm. Le schéma doit coder l’angle droit en A et faire apparaître les longueurs connues.');
+  else if(/équations et problèmes/.test(t))set('Deux places de cinéma et un supplément de 4 € coûtent 22 €. On note x le prix d’une place. Écris puis résous l’équation qui permet de trouver x.','On traduit l’énoncé par 2x + 4 = 22. On soustrait 4 : 2x = 18. On divise par 2 : x = 9. Une place coûte 9 €. Vérification : 2 × 9 + 4 = 22.');
+ }
+ if(/anglais/.test(m)){
+  if(/pronoms personnels et le verbe be/.test(t))set('Remplace les groupes soulignés par un pronom personnel puis complète avec la bonne forme de BE : “Tom and I ___ classmates. Sarah ___ 13. The books ___ on the desk.”','“Tom and I” devient “We” : We are classmates. “Sarah” devient “She” : She is 13. “The books” devient “They” : They are on the desk. On utilise am avec I, is avec he/she/it et are avec you/we/they.');
+  else if(/présent simple.*habitudes|goûts et loisirs/.test(t))set('Maya joue au tennis le lundi et lit chaque soir. Elle ne regarde pas la télévision en semaine. Rédige trois phrases en anglais au présent simple, dont une négative, et explique les terminaisons.','“Maya plays tennis on Mondays.” “She reads every evening.” “She doesn’t watch TV during the week.” À la troisième personne du singulier, le verbe prend généralement -s à l’affirmatif. Après doesn’t, on revient à la base verbale.');
+  else if(/present perfect et les expériences/.test(t))set('Complète : “Have you ever ___ (visit) Scotland?” “I ___ never ___ (try) haggis.” Explique la construction du present perfect et distingue-le du prétérit.','“Have you ever visited Scotland?” et “I have never tried haggis.” Le present perfect se construit avec have/has + participe passé. Il présente une expérience liée au présent sans préciser une date passée terminée. Le prétérit situe un événement dans un passé daté ou révolu.');
+  else if(/décrire, comparer et justifier un choix/.test(t))set('Deux vélos sont proposés : le vélo A pèse 12 kg et coûte 280 € ; le vélo B pèse 10 kg et coûte 340 €. Écris en anglais deux comparaisons avec “lighter than” et “more expensive than”, puis justifie lequel tu choisirais selon un critère.','“Bike B is lighter than bike A.” “Bike B is more expensive than bike A.” Le choix dépend du critère : B est plus léger, mais A coûte moins cher. “Lighter” est un comparatif court en -er ; “more expensive” utilise more devant l’adjectif long.');
+  else if(/prétérit de be et les verbes réguliers/.test(t))set('Raconte ce qui s’est passé hier : “I ___ at home. My friends ___ at the park. We ___ (play) football.” Complète avec was/were et le prétérit du verbe.','“I was at home. My friends were at the park. We played football.” Was s’emploie avec I/he/she/it ; were avec you/we/they. Le prétérit régulier de play est played.');
+  else if(/comparatif et la description/.test(t))set('Compare deux personnages : Alex est 1.80 m et 16 ans ; Sam est 1.70 m et 15 ans. Écris deux phrases en anglais comparant leur taille et leur âge.','“Alex is taller than Sam.” “Alex is older than Sam.” Pour les adjectifs courts tall et old, on ajoute -er puis than pour introduire le terme de comparaison.');
+ }
+ if(/français/.test(m)){
+  if(/dire l'amour.*tragédie/.test(t))set('Dans une scène tragique, deux personnages s’aiment mais leur famille interdit leur union. Identifie le conflit, formule le dilemme du personnage et explique comment une réplique ou une didascalie peut renforcer la tension.','Le conflit oppose le désir individuel à une interdiction familiale. Le personnage doit choisir entre son amour et son devoir ou sa sécurité. Une réplique brève, une exclamation ou une didascalie indiquant un silence ou un geste peut rendre le dilemme visible et intensifier la tension dramatique.');
+  else if(/dire l'amour.*comédie/.test(t))set('Dans une scène comique, un personnage croit parler à son amoureux mais s’adresse par erreur à son rival. Identifie le ressort comique et explique comment le dialogue peut créer un décalage entre ce que sait le public et ce que sait le personnage.','Le quiproquo repose sur une confusion d’identité ou de situation. Le public peut comprendre l’erreur avant le personnage : ce décalage produit une ironie dramatique et prépare le rire. Il faut relever les paroles qui entretiennent la confusion et montrer comment elle se résout.');
+  else if(/dire l'amour.*drame romantique/.test(t))set('Une scène mêle un personnage noble, un personnage issu du peuple, une déclaration passionnée et une rupture brutale du ton. Explique en quoi ce mélange peut relever du drame romantique.','Le drame romantique mélange les registres, les milieux sociaux et les tonalités, contrairement aux règles classiques plus strictes. L’amour peut être confronté aux inégalités sociales, à l’histoire ou au destin. La réponse doit s’appuyer sur les contrastes présents dans la scène.');
+  else if(/fiction et réel.*roman naturaliste/.test(t))set('Un romancier décrit avec précision le logement exigu, le travail pénible et les dépenses d’une famille ouvrière. Relève trois détails réalistes et explique comment ils construisent une représentation de la société.','Les détails du logement, des conditions de travail et du budget ancrent le récit dans une réalité matérielle. Le naturalisme observe les milieux sociaux et montre comment l’environnement peut peser sur les personnages. Il faut relier chaque détail à l’interprétation sociale, sans confondre personnage fictif et document historique.');
+  else if(/informer ou déformer.*propagande/.test(t))set('Une affiche présente un dirigeant comme un héros infaillible et désigne un groupe comme responsable de tous les problèmes. Identifie deux procédés de propagande et explique leur effet sur le public.','L’idéalisation du dirigeant construit un culte de la personnalité. La désignation d’un bouc émissaire simplifie les causes et cherche à susciter peur ou hostilité. Il faut repérer les images, slogans, omissions et procédés de répétition pour montrer comment le message cherche à orienter les opinions.');
+  else if(/informer ou déformer.*journalisme/.test(t))set('Deux articles annoncent le même événement. Le premier cite des témoins identifiés et renvoie à des documents ; le second reprend une publication anonyme sans vérification. Compare leur fiabilité et propose deux vérifications.','Le premier article offre des éléments vérifiables, même si ses sources doivent encore être examinées. Le second présente un risque élevé de désinformation. Il faut retrouver la source initiale, recouper avec des médias indépendants, vérifier la date, l’auteur, le contexte et les preuves.');
+  else if(/informer ou déformer.*presse et les médias/.test(t))set('Un article mélange faits, commentaires et titre spectaculaire. Repère ce qui relève d’un fait vérifiable et ce qui relève d’une interprétation, puis propose un titre informatif plus neutre.','Un fait peut être vérifié par des sources et des données ; un commentaire exprime une interprétation ou un jugement. Un titre neutre doit décrire l’événement sans exagération ni vocabulaire émotionnel. Il faut comparer le titre au contenu réel de l’article.');
+  else if(/écrire un récit organisé/.test(t))set('Rédige un récit bref en trois étapes : situation initiale, événement perturbateur et résolution. Utilise deux connecteurs temporels, un temps du passé cohérent et une description qui aide le lecteur à imaginer le lieu.','Une production réussie présente une situation compréhensible, un événement qui modifie l’équilibre, puis une résolution. Les connecteurs organisent la chronologie. Les temps doivent être cohérents : imparfait pour le cadre ou l’habitude, passé simple ou passé composé pour les actions principales selon le choix narratif.');
+  else if(/construire un paragraphe argumenté/.test(t))set('Sujet : « Les réseaux sociaux améliorent-ils toujours l’information ? » Rédige un paragraphe avec une thèse nuancée, deux arguments, un exemple précis et une phrase de bilan.','Une réponse nuancée peut montrer que les réseaux accélèrent la circulation de l’information et donnent accès à des témoignages, mais qu’ils facilitent aussi les rumeurs et les contenus trompeurs. Chaque argument doit être expliqué et illustré. La conclusion répond à la question sans généraliser à partir d’un seul exemple.');
+  else if(/devenir héroïne ou héros/.test(t))set('Dans un récit d’aventure, une héroïne doit choisir entre poursuivre seule son objectif ou revenir aider un compagnon blessé. Identifie l’obstacle, le choix effectué et ce que ce choix révèle de sa personnalité.','L’obstacle est la situation dangereuse et le dilemme entre réussite personnelle et solidarité. Le retour auprès du compagnon révèle une valeur comme le courage ou la loyauté. L’analyse doit s’appuyer sur les actions et les paroles du personnage, puis expliquer leurs conséquences dans le récit.');
+  else if(/voyager en poésie/.test(t))set('Dans un poème de voyage, le locuteur décrit un port par les odeurs, les bruits et les couleurs. Propose un champ lexical et deux procédés poétiques qui pourraient transformer ce lieu en expérience sensible.','Un champ lexical de la mer ou du départ peut organiser les images. Une comparaison peut rapprocher le port d’un espace vivant ; une personnification peut donner une voix aux vagues ou aux navires. Il faut ensuite expliquer l’émotion ou le regard produit, et non seulement nommer les procédés.');
+  else if(/expérimenter et jouer au théâtre/.test(t))set('Dans une scène, un personnage annonce à un autre qu’il est « parfaitement calme » alors qu’une didascalie précise qu’il tremble et parle très vite. Explique le décalage entre la réplique et le jeu scénique, puis indique ce que le public peut comprendre.','La parole affirme le calme, tandis que la didascalie montre l’agitation : les signes verbaux et corporels se contredisent. Le public peut comprendre que le personnage dissimule sa peur ou ment. La double énonciation permet aussi au spectateur de percevoir une information que le personnage en face ne remarque pas nécessairement.');
+  else if(/histoires pour plaire et instruire/.test(t))set('Une fable raconte qu’un animal vaniteux refuse l’aide d’un compagnon et échoue à cause de son orgueil. Formule la morale possible et distingue l’intrigue de l’enseignement transmis.','L’intrigue raconte le refus d’aide et l’échec du personnage. La morale peut être : l’orgueil empêche de reconnaître ses limites et de profiter de l’entraide. La morale est une idée générale que le lecteur déduit de l’histoire ; elle doit être justifiée par les événements et la chute.');
+ }
+ if(/histoire-géo/.test(m)||/histoire-géographie/.test(m)){
+  if(/la france au xixe siècle/.test(t))set('Présente deux changements de régime politique en France entre 1815 et 1870, puis explique une transformation liée à l’industrialisation.','Après 1815, la France connaît notamment la Restauration, la monarchie de Juillet, la Deuxième République puis le Second Empire. L’industrialisation transforme les transports, les villes et le travail, notamment avec le développement du chemin de fer et des usines. Il faut dater les changements et distinguer évolution politique et transformation économique.');
+  else if(/l'urbanisation/.test(t))set('Une ville passe de 80 000 à 120 000 habitants en vingt ans. Calcule le taux d’augmentation, puis explique deux transformations possibles de l’espace urbain liées à cette croissance.','L’augmentation est de 40 000 habitants. Le taux est 40 000 ÷ 80 000 × 100 = 50 %. La croissance peut entraîner l’extension des quartiers résidentiels, la densification, de nouveaux équipements et des besoins de transport. Les effets dépendent des choix d’aménagement et de la répartition des emplois.');
+ }
+ if(/svt/.test(m)){
+  if(/^séisme$/.test(t))set('Une station sismique enregistre l’arrivée des ondes P à 10 h 02 min 00 s et des ondes S à 10 h 02 min 40 s. Explique pourquoi l’écart d’arrivée permet d’estimer la distance à l’épicentre, sans calculer cette distance.','Les ondes P se propagent plus rapidement que les ondes S. Plus la station est éloignée du foyer, plus l’écart entre leurs heures d’arrivée est important. En comparant cet écart à des courbes de référence, on estime la distance à l’épicentre. Une seule station donne une distance ; plusieurs stations permettent de localiser l’épicentre par triangulation.');
+  else if(/types de volcans/.test(t))set('Compare une éruption effusive et une éruption explosive à partir de la viscosité de la lave, de la présence de gaz et des produits émis.','Une lave fluide laisse plus facilement s’échapper les gaz et favorise des coulées : l’éruption est effusive. Une lave visqueuse retient davantage les gaz ; la pression peut provoquer des explosions, des projections et des nuées ardentes : l’éruption est explosive. Le style dépend notamment de la composition et de la température du magma.');
+  else if(/schéma.*séisme/.test(t))set('Sur un schéma de séisme, distingue le foyer, l’épicentre et les ondes sismiques. Explique pourquoi l’épicentre n’est pas le point où commence la rupture en profondeur.','Le foyer (ou hypocentre) est le point en profondeur où débute la rupture. L’épicentre est sa projection à la surface. Les ondes sismiques se propagent à partir du foyer dans toutes les directions. Le schéma doit donc placer le foyer sous l’épicentre et représenter les fronts d’onde.');
+  else if(/transmission de la vie/.test(t))set('Chez une espèce à reproduction sexuée, un ovule et un spermatozoïde possèdent chacun 23 chromosomes. Indique le nombre de chromosomes de la cellule-œuf après fécondation et explique l’origine des deux lots.','La cellule-œuf possède 46 chromosomes : 23 apportés par l’ovule et 23 par le spermatozoïde. La fécondation réunit les deux lots chromosomiques et associe ainsi des informations génétiques provenant des deux parents.');
+ }
+ if(/physique-chimie/.test(m)){
+  if(/l'intensité du courant électrique/.test(t))set('Dans un circuit en série, l’ampèremètre indique 0,35 A avant une lampe. Quelle intensité mesure-t-on après la lampe ? Justifie avec la propriété du circuit en série.','Dans un circuit en série, l’intensité du courant est la même en tout point. On mesure donc 0,35 A après la lampe. L’ampèremètre se branche en série et son unité est l’ampère (A).');
+  else if(/schéma.*circuit électrique/.test(t))set('Décris le schéma d’un circuit permettant d’allumer une lampe avec une pile et un interrupteur. Indique ce qui se passe lorsque l’interrupteur est ouvert puis fermé.','Le circuit doit former une boucle comprenant la pile, les fils, l’interrupteur et la lampe. Interrupteur fermé : le circuit est complet, le courant circule et la lampe s’allume. Interrupteur ouvert : la boucle est interrompue, le courant ne circule plus et la lampe s’éteint.');
+  else if(/définitions.*grandeurs électriques/.test(t))set('Une lampe fonctionne sous une tension de 12 V et est traversée par un courant de 0,5 A. Nomme les deux grandeurs, indique leurs unités et calcule la puissance électrique reçue.','La tension U s’exprime en volts (V) et l’intensité I en ampères (A). La puissance vaut P=U×I=12×0,5=6 W. Le watt (W) est l’unité de puissance.');
+  else if(/définitions.*circuit électrique/.test(t))set('Un circuit comporte une pile, une lampe et un interrupteur. La lampe ne s’allume pas. Donne deux causes possibles liées à l’état du circuit et explique comment les tester sans danger.','L’interrupteur peut être ouvert ou un fil peut être mal connecté : la boucle n’est alors pas fermée. On vérifie visuellement les connexions et la position de l’interrupteur, sans toucher les parties conductrices d’un montage alimenté. On peut aussi vérifier l’état de la pile et de la lampe dans un montage sécurisé.');
+  else if(/signaux lumineux et sonores/.test(t))set('La lumière d’un éclair est perçue presque immédiatement, alors que le tonnerre est entendu 6 s plus tard. Avec une vitesse du son de 340 m/s, estime la distance de l’orage et explique pourquoi le décalage existe.','La distance est approximativement d=v×t=340×6=2 040 m, soit environ 2,0 km. La lumière se propage beaucoup plus vite que le son à cette échelle ; le décalage entre les deux perceptions permet donc d’estimer la distance.');
+  else if(/atomes, molécules et air/.test(t))set('L’air contient principalement du diazote N₂ et du dioxygène O₂. Indique combien d’atomes contient chaque molécule et explique pourquoi N₂ et O₂ sont des corps simples moléculaires.','Chaque molécule N₂ contient deux atomes d’azote et chaque molécule O₂ deux atomes d’oxygène. Ce sont des corps simples car chaque molécule est constituée d’un seul élément chimique, même si elle contient plusieurs atomes.');
+ }
+ if(/sciences et technologie/.test(m)){
+  if(/le vivant et ses besoins/.test(t))set('Deux plants identiques reçoivent la même quantité d’eau et de sels minéraux. L’un est placé à la lumière, l’autre dans l’obscurité. Prévois une observation après deux semaines et formule une hypothèse sur leur croissance.','On compare la taille, le nombre de feuilles et l’aspect des deux plants en gardant les autres conditions identiques. Le plant éclairé devrait se développer davantage car la lumière est nécessaire à la photosynthèse. L’expérience doit être répétée si possible pour rendre la conclusion plus fiable.');
+  else if(/corps humain et la santé/.test(t))set('Après un repas, les aliments passent par la bouche, l’œsophage, l’estomac puis l’intestin grêle. Explique où les nutriments passent dans le sang et pourquoi cette étape est essentielle.','Les aliments sont transformés au cours de la digestion en nutriments. Leur absorption se fait principalement dans l’intestin grêle, dont la paroi possède une grande surface d’échange. Les nutriments passent dans le sang et sont transportés vers les organes.');
+  else if(/matière, mélanges et états/.test(t))set('On mélange du sable, du sel et de l’eau. Décris les observations, indique si le mélange est homogène ou hétérogène, puis propose une méthode pour récupérer le sable et le sel.','Le sable ne se dissout pas : le mélange est hétérogène. Le sel se dissout dans l’eau. Une filtration retient le sable ; l’eau salée traverse le filtre. L’évaporation de l’eau permet ensuite de récupérer le sel.');
+  else if(/terre et le système solaire/.test(t))set('Associe la rotation de la Terre sur elle-même et sa révolution autour du Soleil à deux phénomènes différents. Donne la durée approximative de chacun.','La rotation de la Terre sur elle-même dure environ 24 heures et explique l’alternance du jour et de la nuit. Sa révolution autour du Soleil dure environ 365 jours et définit l’année. Les saisons sont liées à l’inclinaison de l’axe terrestre pendant cette révolution.');
+  else if(/électricité et circuits/.test(t))set('Deux lampes sont branchées en série avec une pile et un interrupteur. Décris ce qui arrive à la seconde lampe si la première est retirée et explique pourquoi.','Si une lampe est retirée, le circuit en série est ouvert : le courant ne circule plus et la seconde lampe s’éteint aussi. Dans un circuit en dérivation, une autre branche peut rester fermée et continuer à fonctionner.');
+  else if(/observer et expérimenter/.test(t))set('On veut tester si la température influence la dissolution du sucre dans l’eau. Propose un protocole en précisant la variable modifiée, les variables à garder constantes et la mesure à réaliser.','On fait varier uniquement la température de l’eau. On garde constants le volume d’eau, la masse de sucre, le récipient et l’agitation. On mesure le temps nécessaire à la dissolution complète. Plusieurs essais permettent de comparer les résultats.');
+ }
+ if(/technologie/.test(m)){
+  if(/schéma.*chaîne d'information et d'énergie/.test(t))set('Pour une porte automatique, identifie un capteur, l’unité de traitement et l’actionneur. Classe ensuite les éléments dans la chaîne d’information ou dans la chaîne d’énergie.','Le capteur de présence appartient à la chaîne d’information : il acquiert une donnée. L’unité de traitement analyse cette information et commande le système. Le moteur est un actionneur de la chaîne d’énergie : il convertit l’énergie électrique en mouvement pour ouvrir la porte.');
+  else if(/données et impact/.test(t))set('Un élève stocke 200 photos sur un service en ligne et partage un album public contenant son nom et son établissement. Identifie deux risques liés aux données personnelles et propose deux gestes de réduction de l’impact numérique.','Le partage public peut révéler l’identité, la localisation ou les habitudes de l’élève. Il faut limiter les informations visibles, régler les droits d’accès et demander l’accord des personnes photographiées. Pour réduire l’impact, on peut éviter les doublons, conserver les fichiers utiles et limiter les transferts ou stockages inutiles.');
+  else if(/objets techniques et besoins|analyser un objet technique/.test(t))set('Une gourde réutilisable répond au besoin de transporter de l’eau. Identifie sa fonction d’usage, deux contraintes de conception et un critère mesurable pour comparer deux modèles.','La fonction d’usage est transporter et conserver une boisson. Les contraintes peuvent concerner l’étanchéité, la masse, la résistance, l’hygiène ou le coût. On peut comparer deux modèles selon leur masse, leur volume, leur étanchéité ou leur durée de maintien en température.');
+  else if(/matériaux et fabrication/.test(t))set('Pour fabriquer le manche d’un outil, compare le bois et l’aluminium selon la masse, la résistance, la mise en forme et l’impact environnemental. Justifie un choix selon l’usage.','Le bois est généralement léger et isolant, mais ses propriétés varient selon l’essence et l’humidité. L’aluminium est léger, résistant à la corrosion et recyclable, mais sa production initiale est énergivore. Le choix dépend des efforts mécaniques, du confort, du coût et du cycle de vie.');
+  else if(/chaîne d'énergie et chaîne d'information/.test(t))set('Pour un portail motorisé, distingue la chaîne d’information et la chaîne d’énergie. Cite un élément pour acquérir l’information, un élément de commande et un élément qui produit le mouvement.','Le capteur détecte la commande ou un obstacle et transmet l’information. La carte électronique traite cette information et pilote le système. Le moteur reçoit l’énergie électrique et produit le mouvement du portail. Il faut distinguer traitement de l’information et conversion d’énergie.');
+  else if(/programmer|information et programmation|données numériques et réseaux/.test(t))set('Un programme reçoit trois notes et doit afficher la moyenne puis indiquer « réussi » si elle est au moins égale à 10. Décris les variables, le calcul et la condition à utiliser.','On stocke les trois notes dans n1, n2 et n3. La moyenne est (n1+n2+n3)/3. Une condition teste si moyenne ≥ 10 : si oui, afficher « réussi », sinon afficher « à retravailler ». Il faut tester une moyenne inférieure, égale et supérieure à 10.');
+ }
+ if(/emc|enseignement moral/.test(m)){
+  if(/état de droit/.test(t))set('Une autorité publique prend une décision qui ne respecte pas une règle de droit. Explique quel principe de l’État de droit permet de contester cette décision et pourquoi les pouvoirs doivent être encadrés.','Dans un État de droit, les autorités sont soumises aux règles juridiques. Une décision peut être contestée devant une juridiction compétente. Le contrôle des pouvoirs, la hiérarchie des normes et les garanties juridictionnelles empêchent l’exercice arbitraire de l’autorité.');
+  else if(/^libertés$|libertés et droits/.test(t))set('Un élève publie une critique d’une décision du collège sur un réseau social. Distingue la liberté d’expression de l’insulte ou de la diffamation et explique pourquoi les libertés s’exercent dans un cadre légal.','La liberté d’expression permet de critiquer une décision et de défendre une opinion. Elle ne protège pas les insultes, menaces ou propos diffamatoires. Les libertés sont garanties mais doivent être conciliées avec les droits et la dignité d’autrui.');
+  else if(/^justice$|justice et droit/.test(t))set('Une personne accusée est présentée comme coupable avant son procès. Identifie le principe juridique méconnu et cite deux garanties d’un procès équitable.','La présomption d’innocence est méconnue : une personne est considérée innocente tant que sa culpabilité n’a pas été légalement établie. Le droit à la défense, l’impartialité du tribunal et le débat contradictoire sont des garanties essentielles.');
+  else if(/^défense$|défense, sécurité/.test(t))set('Après une inondation, l’armée, les pompiers, la mairie et les habitants participent à la protection de la population. Distingue défense nationale et sécurité civile, puis cite le rôle de deux acteurs.','La sécurité civile organise la prévention, l’alerte et les secours face aux risques. La défense nationale protège le territoire et les intérêts fondamentaux du pays. Les pompiers secourent et évacuent ; la mairie coordonne les mesures locales et l’information de la population.');
+  else if(/valeurs de la république/.test(t))set('Une situation scolaire met en jeu l’égalité entre filles et garçons et la liberté de conscience. Identifie deux valeurs ou principes de la République concernés et explique comment ils s’appliquent.','L’égalité impose les mêmes droits et la même dignité aux filles et aux garçons. La liberté de conscience protège le droit de croire ou de ne pas croire. La laïcité garantit la neutralité du service public et le respect de toutes les convictions.');
+  else if(/vivre ensemble|règles de la vie collective/.test(t))set('Dans un travail de groupe, un élève refuse de respecter le tour de parole et empêche les autres de participer. Propose deux règles collectives et explique à quoi elles servent.','Le groupe peut organiser un tour de parole et répartir les rôles. Ces règles garantissent que chacun peut participer, facilitent l’écoute et permettent d’avancer vers un objectif commun. Une règle collective doit être comprise et appliquée à tous.');
+  else if(/droits et responsabilités de l'enfant/.test(t))set('Un enfant n’a pas accès à l’école et ne peut pas exprimer son avis sur une décision qui le concerne. Cite deux droits de l’enfant concernés et explique pourquoi ils doivent être protégés.','Le droit à l’éducation et le droit d’être entendu sont concernés. La Convention internationale des droits de l’enfant reconnaît à chaque enfant des droits spécifiques et demande que son intérêt supérieur soit pris en compte. Les adultes et les institutions ont une responsabilité dans leur protection.');
+  else if(/participer à la vie collective/.test(t))set('Les élèves souhaitent améliorer la propreté de la cour. Décris une démarche collective en trois étapes pour faire émerger une proposition, décider et vérifier son efficacité.','Il faut d’abord recueillir les constats et les idées, puis discuter des solutions et choisir une action selon des critères communs. Enfin, on répartit les responsabilités et on observe les résultats après quelques semaines. La participation suppose écoute, décision collective et évaluation.');
+ }
+ if(/physique-chimie/.test(m)&&/intensité du courant électrique/.test(t))set('Dans un circuit en dérivation, la branche principale est traversée par 0,60 A. Une branche reçoit 0,25 A. Calcule l’intensité dans l’autre branche et justifie la loi utilisée.','Dans un circuit en dérivation, l’intensité dans la branche principale est la somme des intensités dans les branches dérivées. On a 0,60 = 0,25 + I₂, donc I₂ = 0,35 A. L’intensité se mesure en ampères (A).');
+ if(/technologie/.test(m)&&/objets techniques$/.test(t))set('Un vélo répond au besoin de se déplacer sans moteur. Identifie sa fonction d’usage, trois éléments qui contribuent à cette fonction et une contrainte de conception.','La fonction d’usage est permettre le déplacement d’une personne. Les roues assurent le roulement, la transmission transmet l’effort du pédalage et les freins permettent de ralentir. Les contraintes peuvent concerner la sécurité, la masse, la résistance, le coût et l’ergonomie.');
+ if(/anglais/.test(m)&&/goûts et loisirs/.test(t))set('Écris trois phrases en anglais pour dire ce que tu aimes, ce que tu n’aimes pas et ce que tu préfères faire pendant ton temps libre. Utilise “like”, “don’t like” et une activité en -ing.','Exemples : “I like playing basketball.” “I don’t like getting up early.” “I prefer reading books.” Après like/don’t like/prefer, le gérondif en -ing est fréquent pour parler d’une activité. Les réponses peuvent varier si la structure grammaticale est correcte.');
+ if(/anglais/.test(m)&&/présent simple.*habitudes/.test(t))set('Rédige quatre phrases en anglais sur la journée de Leo : il se lève à 7 h, va au collège en bus, déjeune à midi et fait ses devoirs le soir. Utilise au moins deux marqueurs de fréquence.','Exemple : “Leo gets up at 7.” “He usually goes to school by bus.” “He has lunch at noon.” “He often does his homework in the evening.” À la troisième personne du singulier, le verbe prend généralement -s ; les adverbes de fréquence se placent habituellement avant le verbe lexical.');
+ if(/emc|enseignement moral/.test(m)&&/droits et responsabilités de l.?enfant/.test(t))set('Un enfant doit pouvoir donner son avis lors d’une décision concernant sa scolarité et accéder à l’instruction. Nomme les deux droits concernés et donne un exemple concret de leur mise en œuvre.','Le droit d’être entendu permet à l’enfant d’exprimer son point de vue dans les décisions qui le concernent. Le droit à l’éducation garantit l’accès à l’instruction. Dans un établissement, cela peut passer par des délégués, des échanges avec les adultes et des dispositifs d’accompagnement scolaire.');
+ if(/technologie/.test(m)&&/énergie et fonctionnement/.test(t))set('Une lampe à piles s’allume. Identifie la source d’énergie, le récepteur et deux formes d’énergie présentes avant et après la conversion.','La pile est la source : elle stocke de l’énergie chimique et fournit de l’énergie électrique au circuit. La lampe convertit l’énergie électrique en énergie lumineuse et en énergie thermique. Toute conversion s’accompagne de transferts vers l’environnement.');
+ if(/technologie/.test(m)&&/concevoir et tester une solution/.test(t))set('Un support doit maintenir une tablette inclinée sans qu’elle glisse. Formule le besoin, propose deux critères mesurables et décris un test permettant de comparer deux prototypes.','Le besoin est maintenir la tablette dans une position stable et lisible. On peut mesurer l’angle d’inclinaison, le déplacement de la tablette sous une légère poussée et la stabilité sur plusieurs surfaces. Le même protocole doit être appliqué aux deux prototypes pour comparer les résultats.');
+ if(/technologie/.test(m)&&/matériaux et choix techniques/.test(t))set('Pour fabriquer une coque de téléphone, compare un polymère et l’aluminium selon la masse, la résistance aux chocs, la mise en forme et la recyclabilité. Justifie un choix selon le cahier des charges.','Un polymère peut être léger, moulable et amortir certains chocs ; l’aluminium est rigide, léger pour un métal et recyclable, mais peut se déformer et sa production est énergivore. Le choix dépend des performances recherchées, du coût, de la réparabilité et de l’impact sur le cycle de vie.');
+ if(/technologie/.test(m)&&/chaîne d’énergie et chaîne d’information/.test(t))set('Pour un store automatique, indique les éléments qui détectent la luminosité, traitent l’information et déplacent le store. Classe-les dans les chaînes d’information et d’énergie.','Le capteur de luminosité acquiert une information. La carte de commande compare la mesure à un seuil et envoie un ordre. Le moteur reçoit l’énergie électrique et produit le mouvement du store. Capteur et commande relèvent de la chaîne d’information ; alimentation et moteur relèvent de la chaîne d’énergie.');
+ if(/technologie/.test(m)&&/concevoir un objet plus durable/.test(t))set('Un établissement remplace chaque année des gourdes réutilisables abîmées. Propose deux modifications de conception et deux critères permettant d’évaluer leur durabilité.','On peut choisir des matériaux résistants et réparables, remplacer les pièces d’usure et faciliter le démontage. Les critères peuvent être la durée de vie lors de tests répétés, la disponibilité des pièces, la masse de matière utilisée et la possibilité de recyclage. Il faut considérer tout le cycle de vie, pas seulement la fabrication.');
+ if(/technologie/.test(m)&&/données numériques et réseaux/.test(t))set('Lorsqu’un ordinateur envoie une photo à un autre ordinateur par Internet, explique le rôle de l’adresse IP, du routeur et du protocole de communication.','L’adresse IP identifie l’interface sur le réseau. Les routeurs transmettent les paquets vers le réseau suivant en utilisant les informations d’adressage. Les protocoles définissent les règles d’échange et permettent aux machines d’interpréter les données. Le nom de domaine, lorsqu’il est utilisé, est traduit en adresse IP par le DNS.');
+ if(/technologie/.test(m)&&/programmer et tester un système/.test(t))set('Un système doit allumer un voyant si la température dépasse 28 °C. Décris la variable mesurée, la condition et les deux actions possibles. Donne trois tests à réaliser.','La variable est la température mesurée. Si température > 28, le programme allume le voyant ; sinon, il l’éteint. Tests : 25 °C (éteint), 28 °C (éteint si le seuil est strictement supérieur), 30 °C (allumé). Les tests vérifient aussi le cas limite.');
+ if(/anglais/.test(m)&&/exprimer une capacité, une obligation et un conseil/.test(t))set('Complète en anglais avec “can”, “must” ou “should” : “You ___ wear a helmet.” “You ___ speak loudly in the library.” “You ___ practise every day to improve.” Explique le sens de chaque modal.','“You must wear a helmet” exprime une obligation. “You mustn’t speak loudly in the library” exprime une interdiction. “You should practise every day” donne un conseil. “Can” exprime une capacité ou une possibilité : le choix du modal dépend donc du sens de la phrase.');
+ if(/emc|enseignement moral/.test(m)&&/être responsable dans l.?espace numérique/.test(t))set('Un élève reçoit un message lui demandant son mot de passe et une photo personnelle. Identifie deux risques et décris trois gestes à adopter avant de répondre ou de partager.','Il peut s’agir d’une tentative d’hameçonnage ou d’une collecte abusive de données personnelles. Il ne faut pas transmettre le mot de passe, vérifier l’identité de l’expéditeur par un autre canal, ne pas ouvrir de lien douteux et signaler le message à un adulte ou au service compétent.');
+ if(/physique-chimie/.test(m)&&/lumière, signaux et vitesse de propagation/.test(t))set('La lumière se propage dans l’air à environ 3,0 × 10⁸ m/s. Calcule le temps nécessaire pour parcourir 1 500 m et compare-le au temps mis par un son se propageant à 340 m/s.','Pour la lumière, t=d/v=1 500/(3,0×10⁸)=5,0×10⁻⁶ s, soit 5 microsecondes. Pour le son, t=1 500/340≈4,4 s. La lumière arrive donc bien avant le son. Il faut utiliser la même distance et distinguer les unités.');
+ if(/technologie/.test(m)&&/concevoir un système répondant à un besoin/.test(t))set('Une serre doit arroser automatiquement les plantes lorsque le sol est trop sec. Identifie le besoin, le capteur, l’unité de traitement et l’actionneur, puis décris la chaîne de fonctionnement.','Le besoin est maintenir une humidité suffisante du sol. Le capteur mesure l’humidité, l’unité de traitement compare la mesure à un seuil et commande une pompe ou une électrovanne. L’actionneur déclenche l’arrosage. Le système doit aussi prévoir un arrêt lorsque le seuil souhaité est atteint.');
+ if(/technologie/.test(m)&&/énergie, efficacité et impact environnemental/.test(t))set('Un collège hésite entre des lampes de 10 W et de 20 W pour un éclairage identique. Les deux fonctionnent 5 h par jour pendant 200 jours. Calcule l’énergie annuelle consommée par chaque lampe en kWh et compare les résultats.','Pour 10 W : 10 × 5 × 200 = 10 000 Wh = 10 kWh. Pour 20 W : 20 × 5 × 200 = 20 000 Wh = 20 kWh. La première consomme deux fois moins d’énergie dans ces conditions. Il faut toutefois vérifier que l’éclairement rendu est réellement équivalent.');
+ if(/technologie/.test(m)&&/tester, mesurer et valider une solution/.test(t))set('Un prototype de pont supporte successivement 2 kg, 4 kg et 6 kg avant de se déformer. Décris un protocole de test reproductible et indique comment décider si le prototype répond au besoin.','Il faut appliquer les charges progressivement, au même endroit et dans les mêmes conditions, mesurer la déformation et noter la charge maximale supportée. On compare le résultat à la charge exigée dans le cahier des charges et on répète l’essai. La validation repose sur un critère défini avant le test.');
+ if(/technologie/.test(m)&&/réseaux informatiques et circulation des données/.test(t))set('Un élève saisit l’adresse d’un site dans un navigateur. Décris le rôle du DNS, de l’adresse IP et du routeur dans l’accès au serveur.','Le DNS associe le nom de domaine à une adresse IP. L’ordinateur utilise cette adresse pour identifier le serveur. Les routeurs acheminent les paquets à travers les réseaux jusqu’à leur destination. Le navigateur échange ensuite avec le serveur selon les protocoles du Web.');
+ if(/technologie/.test(m)&&/cybersécurité et protection des données/.test(t))set('Un camarade utilise le même mot de passe pour sa messagerie et un jeu en ligne. Explique le risque et propose trois mesures pour sécuriser ses comptes.','Si le mot de passe est découvert sur un service, les autres comptes deviennent vulnérables. Il faut utiliser un mot de passe unique et robuste pour chaque service, activer l’authentification à deux facteurs et se méfier des liens ou pièces jointes inattendus. Un gestionnaire de mots de passe peut aider à conserver des identifiants distincts.');
+ if(/anglais/.test(m)&&/prétérit simple et past continuous/.test(t))set('Complète : “I ___ (read) when the phone ___ (ring).” Explique pourquoi les deux temps sont employés.','“I was reading when the phone rang.” Le past continuous décrit l’action en cours (was reading) ; le prétérit simple marque l’événement ponctuel qui l’interrompt (rang).');
+ if(/anglais/.test(m)&&/les hypothèses et les conséquences/.test(t))set('Traduis : « Si j’avais plus de temps, je voyagerais davantage. » Identifie la forme verbale dans la proposition en if et dans la conséquence.','“If I had more time, I would travel more.” Il s’agit d’une hypothèse irréelle ou peu probable dans le présent : if + prétérit, puis would + base verbale. Le prétérit n’indique pas ici un passé réel.');
+ if(/anglais/.test(m)&&/la voix passive et les médias/.test(t))set('Transforme à la voix passive : “The editor checks the facts.” Puis explique ce qui devient le sujet grammatical.','“The facts are checked by the editor.” Le complément d’objet direct de la phrase active devient le sujet de la phrase passive. On utilise BE au temps voulu suivi du participe passé ; l’agent peut être introduit par by.');
+ if(/emc|enseignement moral/.test(m)&&/les institutions de la ve république/.test(t))set('Associe chaque institution à une fonction : le président de la République, le Gouvernement et le Parlement. Explique pourquoi la séparation des pouvoirs est importante.','Le président de la République exerce les fonctions que lui attribue la Constitution ; le Gouvernement conduit la politique de la nation et dispose de l’administration ; le Parlement vote la loi et contrôle l’action du Gouvernement. La séparation et l’équilibre des pouvoirs limitent les risques de concentration de l’autorité.');
+ if(/emc|enseignement moral/.test(m)&&/libertés, droits et justice/.test(t))set('Une personne est arrêtée et interrogée. Cite trois garanties qui protègent ses droits et explique leur utilité dans un État de droit.','La présomption d’innocence évite de considérer la personne coupable avant jugement. Le droit à un avocat permet d’assurer sa défense. Le contrôle par une autorité judiciaire et le respect des règles de procédure limitent l’arbitraire. Les garanties précises dépendent de la procédure et du statut de la personne.');
+ if(/emc|enseignement moral/.test(m)&&/l’union européenne et la citoyenneté européenne/.test(t))set('Une citoyenne française vit en Belgique. Cite deux droits liés à sa citoyenneté européenne qu’elle peut exercer dans son pays de résidence sous les conditions prévues.','Elle peut circuler et séjourner dans un autre État membre selon les règles européennes. Elle peut aussi voter et être candidate aux élections municipales et européennes dans son pays de résidence, sous les conditions prévues par le droit de l’Union. La citoyenneté européenne complète la citoyenneté nationale.');
+ return p;
+}
 var exercicePratiqueCollegeBase=exercicePratiqueCollege;
 exercicePratiqueCollege=function(matiere,lecon){
+ var chapitreCible=exerciceCollegeChapitreCible(matiere,lecon);
+ if(chapitreCible)return chapitreCible;
  var nom=String(matiere&&matiere.n||'').toLowerCase();
  var titre=String(lecon&&lecon[0]||'');
  var t=titre.toLowerCase();
@@ -2025,7 +2178,14 @@ function blocPisteCollege(matiere,lecon){
  var pratique=exercicePratiqueCollege(matiere,lecon);
  var exercice=pratique?pratique.exercice:'À partir de la leçon « '+titre+' », analyse la situation suivante : donne un exemple concret, identifie les informations utiles et construis une réponse justifiée en plusieurs étapes.';
  var repere=pratique?pratique.correction:'La réponse doit mobiliser les notions suivantes : '+notions+'. Elle doit expliquer la démarche, justifier les étapes et conclure en répondant précisément à la consigne.';
- return '<div class="teacher-challenge" data-matiere="'+echapperHTMLMini(matiere&&matiere.n?matiere.n:'')+'" data-chapitre="'+echapperHTMLMini(titre)+'"><strong>🎓 À toi d’essayer — exercice pratique</strong><p>'+echapperHTMLMini(exercice)+'</p><button type="button" class="tab" onclick="ouvrirPisteAssistant(this)">🤖 Voir la correction avec Mon IA Mini-Prof</button><div class="piste-correction-cachee" hidden>'+echapperHTMLMini(repere)+'</div></div>';
+ // En 6e, 5e et 3e, x[2] contient les exemples, méthodes et approfondissements.
+ // Ils sont affichés ici afin que la partie « Le cours » conserve les connaissances.
+ var accompagnement='';
+ if(profilEleve && ['6ème','5ème','3ème'].indexOf(profilEleve.classe)>=0 && lecon && typeof lecon[2]==='string'){
+  var details=nettoyerMiniProfCollege(lecon[2]);
+  if(details) accompagnement='<div class="teacher-lesson-guidance">'+details+'</div>';
+ }
+ return accompagnement+'<div class="teacher-challenge" data-matiere="'+echapperHTMLMini(matiere&&matiere.n?matiere.n:'')+'" data-chapitre="'+echapperHTMLMini(titre)+'"><strong>🎓 À toi d’essayer — exercice pratique</strong><p>'+echapperHTMLMini(exercice)+'</p><button type="button" class="tab" onclick="ouvrirPisteAssistant(this)">🤖 Voir la correction avec Mon IA Mini-Prof</button><div class="piste-correction-cachee" hidden>'+echapperHTMLMini(repere)+'</div></div>';
 }
 function ouvrirPisteAssistant(bouton){
  var zone=bouton.closest('.teacher-challenge');
@@ -2325,7 +2485,125 @@ async function envoyerIA(){
 
 function tabs(i,t){var n=["Leçon","Fiche","Quiz","Entraînement"],o='';n.forEach(function(x,k){o+='<button class="tab'+(k==t?' on':'')+'" onclick="'+(k==2?'quiz('+i+')':'subj('+i+','+k+')')+'">'+x+'</button>'});return o}
 function memo(s){var h='<div class="card"><h3>À retenir</h3><ul>';s.f.forEach(function(x){h+='<li><b>'+x[0]+' :</b> '+x[1][0]+'</li>'});return h+'</ul></div>'}
-function train(s){var h='';s.x.forEach(function(e,k){h+='<div class="card"><h3>Exercice '+(k+1)+'</h3><p>'+e[0]+'</p><textarea rows="3" placeholder="Écris ta réponse ici…" style="width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><button class="tab" style="width:100%;margin-top:8px" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Voir la correction</button><div class="why" hidden>'+e[1]+'</div></div>'});return h}
+function texteEtudeEntrainement(matiere,lecon,exercice){
+ var nom=String(matiere&&matiere.n||'').toLowerCase();
+ var titre=String(lecon&&lecon[0]||'');
+ var notions=Array.isArray(lecon&&lecon[1])?lecon[1].map(function(v){return String(v||'').replace(/<[^>]*>/g,' ').trim();}).filter(Boolean):[];
+ var t=(titre+' '+notions.join(' ')).toLowerCase();
+ var classe=String(profilEleve&&profilEleve.classe||'collège');
+ var niveau=({'6ème':'6e','5ème':'5e','4ème':'4e','3ème':'3e','Seconde':'Seconde','Première':'Première','Terminale':'Terminale'})[classe]||classe;
+ var texte='',aide='',vocabulaire='';
+ texteEtudeEntrainement.activite=null;
+ function activite(question,correction){texteEtudeEntrainement.activite={question:question,correction:correction};}
+ function bloc(label,body,extra){
+  return '<section class="training-study-text" style="margin:12px 0 15px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:11px;background:var(--bg);line-height:1.75">'+
+   '<div style="font-weight:800;margin-bottom:7px">📖 '+label+'</div><p style="margin:0 0 8px;white-space:normal">'+echapperHTMLMini(body)+'</p>'+
+   (extra?'<p style="margin:8px 0 0;font-size:.94em"><b>À observer :</b> '+echapperHTMLMini(extra)+'</p>':'')+
+   '</section>';
+ }
+ // Histoire-géographie : fournir une synthèse rédigée, contextualisée au chapitre, avant la question.
+ if(/histoire|géographie|geographie|hggsp/.test(nom)){
+  if(typeof coursHistoireGeoSpecifique==='function') texte=coursHistoireGeoSpecifique(titre,notions,niveau);
+  if(!texte||texte.length<220){
+   texte='Le chapitre « '+titre+' » s’étudie en situant les faits dans le temps ou dans l’espace. Il faut identifier les acteurs, les territoires concernés et les transformations observées. Les notions à mobiliser sont : '+notions.join('; ')+'. Pour analyser un document, relève sa nature, sa date, son auteur ou producteur et son objectif. Distingue les informations directement données par le document de ce que tu en déduis, puis appuie ta réponse sur des faits précis.';
+  }
+  aide='Repère les dates ou les lieux, les acteurs et les notions du chapitre. Dans ta réponse, utilise des informations précises du texte et explique leur lien avec la question.';
+  var phrasesHG=String(texte).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+  var appuiHG=phrasesHG.slice(0,Math.min(3,phrasesHG.length)).join(' ');
+  activite('À partir du texte de travail, explique le sujet principal du chapitre « '+titre+' ». Présente deux informations précises données dans le texte et explique ce qu’elles permettent de comprendre.', 'Réponse attendue : le texte présente le chapitre « '+titre+' ». Il indique notamment : '+appuiHG+' Il faut reformuler ces informations avec ses propres mots, montrer leur lien avec le sujet du chapitre et terminer par une phrase qui répond directement à la consigne.');
+  return bloc('Texte de travail — '+titre,texte,aide);
+ }
+ // Français : courts passages originaux construits pour faire observer la notion du chapitre.
+ if(/français|lettres/.test(nom)){
+  if(/fonction|cod|coi|complément|nature et fonction/.test(t)){
+   texte='Le matin de la sortie, Lina prépare son sac et range soigneusement ses affaires. Elle confie ensuite son carnet à son camarade Sami. Dans le bus, les élèves parlent de la visite et observent les paysages. À l’arrivée, leur professeur leur présente le musée et leur distribue un plan.';
+   aide='Observe les groupes qui complètent les verbes : certains sont reliés directement au verbe, d’autres sont introduits par une préposition.';
+   activite('Dans le texte, relève deux COD et un COI. Pour chacun, indique le verbe qu’il complète et justifie la différence entre COD et COI.', 'Deux COD possibles : « son sac » complète directement « prépare » ; « ses affaires » complète directement « range ». Un COI : « à son camarade Sami » complète « confie » et est introduit par la préposition « à ». On peut aussi relever « le musée » après « présente » et « un plan » après « distribue » comme COD. Le COD est relié directement au verbe ; le COI est introduit par une préposition.');
+  }else if(/temps du récit|imparfait|passé simple|récit/.test(t)){
+   texte='La pluie tombait depuis le matin et les rues semblaient désertes. Nora avançait lentement lorsqu’elle aperçut une lumière derrière la fenêtre. Elle s’arrêta, hésita quelques secondes, puis frappa à la porte. À l’intérieur, une voix l’appela.';
+   aide='Distingue les verbes qui installent le décor ou décrivent une action en cours de ceux qui font progresser les événements.';
+   activite('Relève dans le passage deux verbes à l’imparfait et trois verbes au passé simple. Explique le rôle de chacun dans le récit.', 'À l’imparfait : « tombait », « semblaient », « avançait ». Ces formes installent le décor et décrivent une situation en cours. Au passé simple : « aperçut », « s’arrêta », « hésita », « frappa », « appela ». Elles marquent les actions successives qui font avancer le récit.');
+  }else if(/participe passé|accord/.test(t)){
+   texte='Les élèves sont arrivés avant la sonnerie. La documentaliste a préparé les livres que la classe avait réservés. Les affiches qu’ils ont réalisées sont exposées dans le couloir. Les consignes ont été relues par leur professeur.';
+   aide='Repère les auxiliaires, les sujets et les éventuels COD placés avant le participe passé. Justifie chaque accord.';
+   activite('Dans le texte, explique l’accord des participes passés « arrivés », « réservés », « réalisées », « exposées » et « relues ». Pourquoi « préparé » ne s’accorde-t-il pas ?', '« Arrivés » s’accorde avec le sujet « les élèves », masculin pluriel, avec l’auxiliaire être. « Réservés » s’accorde avec le COD « que », qui reprend « les livres » placé avant le verbe. « Réalisées » s’accorde avec le COD « qu’ », qui reprend « les affiches » placé avant le verbe. « Exposées » et « relues » s’accordent avec les sujets « les affiches » et « les consignes », avec être. « Préparé » reste au masculin singulier : avec avoir, le COD « les livres » est placé après le verbe.');
+  }else if(/figures? de style|métaphore|comparaison|personnification|poésie|poème/.test(t)){
+   texte='Le vent hurlait dans les branches. La lune, telle une lampe pâle, éclairait le chemin. Au loin, la ville était une mer de lumières et les fenêtres semblaient cligner des yeux.';
+   aide='Repère les rapprochements entre deux éléments, les outils de comparaison et les actions humaines attribuées à des éléments non humains.';
+   activite('Identifie dans le texte une comparaison, une métaphore et deux personnifications. Recopie les expressions et explique leur effet.', 'Comparaison : « La lune, telle une lampe pâle » ; le mot « telle » rapproche la lune d’une lampe. Métaphore : « la ville était une mer de lumières » ; la ville est assimilée à une mer pour évoquer l’abondance des lumières. Personnifications : « Le vent hurlait » et « les fenêtres semblaient cligner des yeux » ; des éléments non humains reçoivent des actions ou comportements humains. Ces images rendent la scène plus vivante.');
+  }else if(/subordination|proposition|phrase complexe|relative|conjonctive/.test(t)){
+   texte='Le livre que tu m’as conseillé raconte l’histoire d’une jeune fille qui quitte son village parce qu’elle veut poursuivre ses études. Je pense que son courage explique sa réussite, même si le voyage lui réserve plusieurs difficultés.';
+   aide='Repère les verbes conjugués, les mots introducteurs et les propositions qui dépendent d’une autre proposition.';
+   activite('Relève dans le texte une proposition subordonnée relative, une circonstancielle de cause et une complétive. Indique le mot introducteur et la fonction ou le rôle de chacune.', 'Relative : « que tu m’as conseillé », introduite par « que », elle complète le nom « livre ». On trouve aussi « qui quitte son village », qui complète « jeune fille ». Cause : « parce qu’elle veut poursuivre ses études », introduite par « parce que », elle donne la raison du départ. Complétive : « que son courage explique sa réussite », introduite par « que », elle complète le verbe « pense ».');
+  }else if(/argument|thèse|convaincre|persuader|discours/.test(t)){
+   texte='La cour du collège devrait être davantage végétalisée. D’abord, les arbres apportent de l’ombre pendant les périodes chaudes. Ensuite, les plantations favorisent la présence d’insectes et d’oiseaux. Enfin, les élèves pourraient participer à leur entretien, ce qui donnerait un rôle concret à chacun dans la protection de l’environnement.';
+   aide='Distingue l’idée défendue, les arguments qui la soutiennent et les exemples qui rendent ces arguments plus concrets.';
+   activite('Quelle est la thèse défendue dans ce texte ? Relève les trois arguments qui la soutiennent et explique le rôle de la dernière proposition.', 'Thèse : « La cour du collège devrait être davantage végétalisée. » Premier argument : les arbres apportent de l’ombre pendant les périodes chaudes. Deuxième argument : les plantations favorisent la présence d’insectes et d’oiseaux. Troisième argument : les élèves peuvent participer à leur entretien. La proposition finale (« ce qui donnerait un rôle concret à chacun… ») précise l’effet éducatif attendu de cette participation.');
+  }else{
+   texte='Au début du projet, la classe a choisi un sujet, réparti les recherches et confronté plusieurs idées. Chaque groupe a ensuite sélectionné des informations fiables, organisé ses arguments et rédigé un texte destiné à être compris par tous. La version finale a été relue pour améliorer la précision du vocabulaire et la construction des phrases.';
+   aide='Relie les observations du passage aux notions du chapitre : '+notions.join('; ')+'. Appuie chaque réponse sur un élément précis du texte.';
+   activite('Quelles sont les principales étapes du projet mené par la classe ? Explique comment la relecture améliore le texte final.', 'La classe commence par choisir un sujet, répartir les recherches et confronter les idées. Les groupes sélectionnent ensuite des informations fiables, organisent leurs arguments et rédigent un texte. La relecture finale permet d’améliorer la précision du vocabulaire et la construction des phrases : elle rend donc le texte plus clair et plus correct.');
+  }
+  return bloc('Texte à lire et à étudier — '+titre,texte,aide);
+ }
+ // Anglais : texte court original, accompagné d’un lexique pour permettre l’étude avant la réponse.
+ if(/anglais|english/.test(nom)){
+  if(/present perfect|have|has|since|for|experience/.test(t)){
+   texte='Mia has lived in Bristol since 2021. She has already visited the city museum, but she has never travelled to Scotland. Her brother has studied English for three years. They have just started a school project about British music.';
+   vocabulaire='since : depuis (point de départ) ; for : depuis (durée) ; already : déjà ; never : jamais ; just : venir de.';
+   aide='Repère have ou has, puis le participe passé. Observe les expressions qui indiquent une durée ou une expérience.';
+   activite('Relève deux verbes au present perfect dans le texte. Explique ce qu’expriment « since 2021 » et « for three years », puis cite une expérience que Mia n’a jamais vécue.', 'Exemples au present perfect : « has lived », « has already visited », « has never travelled », « has studied », « have just started ». « Since 2021 » indique le point de départ d’une durée ; « for three years » indique sa durée. Mia n’a jamais voyagé en Écosse : « she has never travelled to Scotland ».');
+  }else if(/comparatif|superlatif|adjectif/.test(t)){
+   texte='Our new school library is bigger than the old one. It is also quieter and more comfortable. The science room is the most modern room in the building, but the art room is more colourful. For many students, the library is the best place to work.';
+   vocabulaire='bigger than : plus grand que ; quieter : plus calme ; the most modern : le plus moderne ; better / the best : meilleur / le meilleur.';
+   aide='Repère les adjectifs et les formes qui servent à comparer deux éléments ou à désigner le degré le plus élevé.';
+   activite('Relève deux comparatifs et deux superlatifs dans le texte. Quels lieux sont comparés et quel endroit est présenté comme le meilleur pour travailler ?', 'Comparatifs : « bigger than » et « quieter » (on trouve aussi « more comfortable » et « more colourful »). Superlatifs : « the most modern » et « the best ». La bibliothèque est présentée comme le meilleur endroit pour travailler : « the best place to work ».');
+  }else if(/passif|passive|médias/.test(t)){
+   texte='The school newspaper is written by a group of students. Articles are checked by the teacher before they are published. Last week, an interview was recorded in the library. The best photos will be selected tomorrow.';
+   vocabulaire='is written : est écrit ; are checked : sont vérifiés ; was recorded : a été enregistré ; will be selected : seront sélectionnées.';
+   aide='Dans les phrases passives, observe la forme de BE, le participe passé et la place éventuelle de l’agent introduit par by.';
+   activite('Relève dans le texte deux phrases à la voix passive. Pour chacune, indique le sujet qui reçoit l’action, la forme de BE et le participe passé.', '« The school newspaper is written by a group of students » : sujet qui reçoit l’action, « The school newspaper » ; BE = « is » ; participe passé = « written ». « Articles are checked by the teacher » : sujet = « Articles » ; BE = « are » ; participe passé = « checked ». La voix passive met ici l’accent sur le journal et les articles, plutôt que sur les personnes qui réalisent l’action.');
+  }else if(/prétérit|past|was|were|continuous/.test(t)){
+   texte='Yesterday, Emma was walking home when she saw an old friend. It was raining, and people were waiting for the bus. They talked for a few minutes, then Emma continued her journey. She was smiling because the meeting had made her day.';
+   vocabulaire='yesterday : hier ; was walking : était en train de marcher ; saw : a vu ; was raining : il pleuvait ; continued : a continué.';
+   aide='Distingue l’action en cours décrite par BE + -ING et l’événement ponctuel exprimé au prétérit simple.';
+   activite('Dans le texte, relève deux actions en cours au past continuous et deux événements au prétérit simple. Explique comment ces temps organisent le récit.', 'Past continuous : « was walking » et « was raining » (on trouve aussi « were waiting » et « was smiling »). Prétérit simple : « saw », « talked » et « continued ». Le past continuous présente le décor ou une action en cours ; le prétérit simple présente les événements qui se produisent et font avancer le récit.');
+  }else if(/obligation|interdiction|permission|must|have to|should/.test(t)){
+   texte='At our school, students must arrive on time and they have to bring their books. They mustn’t use their phones during lessons. They can use the computers for school projects, and they should ask a teacher if they need help.';
+   vocabulaire='must / have to : devoir ; mustn’t : interdiction ; can : pouvoir ; should : conseil.';
+   aide='Classe les expressions selon qu’elles indiquent une obligation, une interdiction, une possibilité ou un conseil.';
+   activite('Dans le texte, relève une obligation, une interdiction, une possibilité et un conseil. Associe chaque expression au modal correspondant.', 'Obligation : « must arrive on time » ou « have to bring their books ». Interdiction : « mustn’t use their phones ». Possibilité : « can use the computers ». Conseil : « should ask a teacher ». Must et have to expriment l’obligation, mustn’t l’interdiction, can la possibilité et should le conseil.');
+  }else if(/condition|hypoth|if/.test(t)){
+   texte='If the weather is sunny tomorrow, we will have lunch outside. If it rains, we will stay in the classroom. Our teacher says that we can change the plan if the forecast becomes better.';
+   vocabulaire='if : si ; will : marque ici le futur ; sunny : ensoleillé ; forecast : prévisions météo.';
+   aide='Observe la proposition introduite par if et la forme verbale utilisée pour exprimer la conséquence.';
+   activite('Selon le texte, que fera la classe s’il fait beau ? Que fera-t-elle s’il pleut ? Explique la construction utilisée pour exprimer ces deux possibilités futures.', 'S’il fait beau, la classe déjeunera dehors : « If the weather is sunny tomorrow, we will have lunch outside. » S’il pleut, elle restera dans la salle : « If it rains, we will stay in the classroom. » Pour une condition réelle ou possible dans le futur, on utilise généralement le présent simple après if et will dans la proposition principale.');
+  }else{
+   texte='Hello! My name is Alex and I live in a small town near Manchester. I usually walk to school with my sister. This year, we are working on a project about our town. We interview people, take photos and write short articles in English.';
+   vocabulaire='usually : habituellement ; near : près de ; this year : cette année ; interview : interviewer ; town : ville.';
+   aide='Lis le texte une première fois pour comprendre le sens général, puis repère les structures et le vocabulaire liés au chapitre : '+notions.join('; ')+'.';
+   activite('Présente Alex en relevant trois informations du texte : son lieu de vie, son trajet habituel pour aller à l’école et le projet réalisé cette année.', 'Alex habite dans une petite ville près de Manchester (« I live in a small town near Manchester »). Il va généralement à l’école à pied avec sa sœur (« I usually walk to school with my sister »). Cette année, ils réalisent un projet sur leur ville : ils interrogent des habitants, prennent des photos et écrivent de courts articles.');
+  }
+  return bloc('Reading text — '+titre,texte,'Lexique : '+vocabulaire+' '+aide);
+ }
+ return '';
+}
+
+function train(s){
+ var h='',indexMatiere=S.indexOf(s),lecons=Array.isArray(s.f)?s.f:[],exercices=Array.isArray(s.x)?s.x:[];
+ if(!lecons.length&&!exercices.length)return '<div class="card"><p>Aucun exercice n’est encore disponible pour cette matière.</p></div>';
+ var total=Math.max(lecons.length,exercices.length);
+ h+='<div class="card"><p><b>Entraînement par chapitre</b><br>Chaque exercice correspond à une leçon. Essaie de répondre avant d’ouvrir la correction.</p></div>';
+ for(var k=0;k<total;k++){
+  var e=exercices[k],titre=lecons[k]&&lecons[k][0]?lecons[k][0]:'Exercice complémentaire';
+  if(!Array.isArray(e)||!e[0]||!e[1]){h+='<div class="card"><h3>Chapitre '+(k+1)+' — '+echapperHTMLMini(titre)+'</h3><p>Un exercice doit encore être ajouté à ce chapitre.</p></div>';continue;}
+  var documentEtude=texteEtudeEntrainement(s,lecons[k],e);
+  var activiteEtude=texteEtudeEntrainement.activite;
+  if(activiteEtude&&activiteEtude.question&&activiteEtude.correction){e=[activiteEtude.question,activiteEtude.correction];}
+  h+='<div class="card" id="exercice-entrainement-'+k+'"><h3>Chapitre '+(k+1)+' — '+echapperHTMLMini(titre)+'</h3>'+(documentEtude||'')+'<div class="training-question"><p><b>Consigne de l’exercice</b><br>'+echapperHTMLMini(e[0])+'</p></div><textarea id="reponse-entrainement-'+k+'" rows="3" placeholder="Écris ta réponse ici…" aria-label="Ta réponse pour '+echapperHTMLMini(titre)+'" style="width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><button class="tab" style="width:100%;margin-top:8px" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Voir la correction</button><div class="why" hidden>'+echapperHTMLMini(e[1])+'</div>'+(indexMatiere>=0&&k<lecons.length?'<button class="tab" style="width:100%;margin-top:8px" onclick="revoirLeconDepuisEntrainement('+indexMatiere+','+k+')">📖 Revoir cette partie de la leçon</button>':'')+'</div>';
+ }
+ return h;
+}
 function lessonIllustration(s,x){
  var id=String(s&&s.id||'').toLowerCase();
  if(!/(math|svt|pc|physique|tech|sciences|snt|nsi|_si)/.test(id)) return '';
@@ -2827,10 +3105,9 @@ function regleFondamentaleQuatrieme(matiere,titre,cours){
   if(/calcul litt[ée]ral|[ée]quation/.test(t)) return '<p><strong>Règle :</strong> dans une égalité, on conserve l’équilibre en effectuant la même opération sur les deux membres. Pour réduire une expression, on regroupe uniquement les termes de même nature ; pour développer, on distribue le facteur à chacun des termes de la parenthèse.</p>';
   if(/nombre.*relatif/.test(t)) return '<p><strong>Règle :</strong> soustraire un nombre revient à ajouter son opposé. Pour additionner deux nombres relatifs de même signe, on additionne leurs distances à zéro et on conserve le signe commun ; avec des signes différents, on soustrait les distances à zéro et on garde le signe du nombre qui a la plus grande distance à zéro.</p>';
  }
- // Pour les autres disciplines, reprendre la première connaissance réellement rédigée,
- // sans inventer une règle disciplinaire qui ne figurerait pas dans le cours.
- var premier=String(cours||'').match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
- if(premier && premier[1]) return '<p><strong>Principe essentiel du chapitre :</strong> '+premier[1]+'</p>';
+ // Ne jamais recopier la première connaissance dans un encadré « principe essentiel » :
+ // elle figure déjà dans le développement du cours. Pour les disciplines sans règle
+ // explicite identifiée ci-dessus, le cours commence directement par ses connaissances.
  return '';
 }
 
@@ -2861,25 +3138,31 @@ function coursQuatriemeStructure(matiere,lecon,classe){
  }
  var cours=coursCollegeEnrichi(matiere,lecon);
  var texteAncien=ancien.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
- var conserverCoursExistant=(niveau!=='4ème' && texteAncien.length>=500);
- if(conserverCoursExistant){cours=ancien;intro='';}
+ var conserverCoursExistant=false;
+ // Les connaissances sont déjà affichées depuis le tableau des notions pour la 6e et la 5e.
+ // Si le générateur ne possède pas de développement propre à ce chapitre, ne pas fabriquer
+ // un paragraphe générique qui répète ces notions. Les exemples et méthodes sont dans Mini-Prof.
  // Les cours de mathématiques de 4e disposent d'un développement disciplinaire complet, chapitre par chapitre.
  if(/math/i.test(nom) && niveau==='4ème'){var coursMaths4e=coursMathsQuatriemeDetail(titre);if(coursMaths4e)cours=coursMaths4e;}
  // Les notions sont présentées une seule fois dans la rubrique dédiée ci-dessous.
  cours=cours.replace(/<h4>Notions à maîtriser<\/h4>[\s\S]*?<h4>Ce qu’il faut savoir faire<\/h4>/i,'<h4>Ce qu’il faut savoir faire</h4>');
- var exemple=conserverCoursExistant?'':trouver(/exemple|application|calcul|illustration/i);
- var methode=conserverCoursExistant?'':trouver(/méthode|démarche|étapes/i);
- var vigilance=conserverCoursExistant?'':trouver(/attention|erreur|piège|vigilance/i);
- var autres=conserverCoursExistant?[]:rubriques.filter(function(r){return !/exemple|application|calcul|illustration|méthode|démarche|étapes|attention|erreur|piège|vigilance|à retenir|astuce/i.test(r.label);});
- var astuce=conserverCoursExistant?[]:rubriques.filter(function(r){return /astuce|à retenir/i.test(r.label);});
+ // Le bloc « Les connaissances du chapitre » répétait les notions déjà listées juste après.
+ cours=cours.replace(/<h4>Les connaissances du chapitre<\/h4>[\s\S]*?<h4>Ce qu’il faut savoir faire<\/h4>/i,'<h4>Ce qu’il faut savoir faire<\/h4>');
+ var exemple=niveau==='4ème'?trouver(/exemple|application|calcul|illustration/i):'';
+ var methode=niveau==='4ème'?trouver(/méthode|démarche|étapes/i):'';
+ var vigilance=niveau==='4ème'?trouver(/attention|erreur|piège|vigilance/i):'';
+ var autres=niveau==='4ème'?rubriques.filter(function(r){return !/pourquoi|comprendre|notion|exemple|application|calcul|illustration|méthode|démarche|étapes|attention|erreur|piège|vigilance|à retenir|astuce/i.test(r.label);}):[];
+ var astuce=niveau==='4ème'?rubriques.filter(function(r){return /astuce|à retenir/i.test(r.label);}):[];
  var html='<section class="course-topic-development course-4e-structured course-college-structured">';
- html+='<h4>1. Comprendre le chapitre : '+echapperHTMLMini(titre)+'</h4>';
+ html+='<h4>Leçon : '+echapperHTMLMini(titre)+'</h4>';
  if(intro && intro.replace(/<[^>]*>/g,' ').trim().length>20) html+='<div class="course-entry-situation"><p>'+intro+'</p></div>';
  html+='<div class="course-core-knowledge">';
- var regle=regleFondamentaleQuatrieme(matiere,titre,cours);
+ var coursDejaDetaille=/<h4>Les connaissances du cours<\/h4>/i.test(cours);
+ var regle=niveau==='4ème' && !coursDejaDetaille?regleFondamentaleQuatrieme(matiere,titre,cours):'';
+ if(niveau!=='4ème' && (!cours || /Ce qu’il faut savoir faire|Les connaissances du chapitre/i.test(cours))) return '';
  if(regle) html+='<div class="course-rule-box"><h4>La règle / le principe essentiel</h4>'+regle+'</div>';
  html+=cours+'</div>';
- if(notions.length && !(conserverCoursExistant && /notions? à maîtriser|notions? essentielles/i.test(ancien))){
+ if(notions.length && niveau==='4ème' && !coursDejaDetaille && !(conserverCoursExistant && /notions? à maîtriser|notions? essentielles/i.test(ancien))){
   html+='<h4>2. Les notions et règles à maîtriser</h4><div class="course-key-notions">';
   notions.forEach(function(n,i){html+='<p><strong>'+(i+1)+'.</strong> '+String(n)+'</p>';});
   html+='</div>';
@@ -2908,14 +3191,17 @@ function blocCoursDeveloppe(x,matiere){
  // Si une ancienne fiche collège ne possède pas de développement rédigé, ne pas afficher
  // un faux cours vide : présenter distinctement les repères effectivement fournis dans la fiche.
  if(!lycee && profilEleve && /^(6ème|5ème|4ème)$/.test(profilEleve.classe||'') && x){texte=coursQuatriemeStructure(matiere,x,profilEleve.classe);}
- if(!lycee && !texte && x && Array.isArray(x[1]) && x[1].length){
+ if(!lycee && !texte && x && Array.isArray(x[1]) && x[1].length && !(profilEleve && ['6ème','5ème'].indexOf(profilEleve.classe)>=0)){
   texte='REPÈRES ESSENTIELS\n'+x[1].map(function(v,i){return 'Notion '+(i+1)+' : '+String(v||'').trim()}).filter(function(v){return !/Notion \d+ : $/.test(v)}).join('\n');
  }
  if(!lycee && profilEleve && ['5ème','3ème'].indexOf(profilEleve.classe)>=0) texte=nettoyerMiniProfCollege(texte);
+ // En 3e, x[1] porte déjà les connaissances du chapitre et x[2] est désormais
+ // rendu dans « Mini-Prof t’explique » : ne pas le réafficher dans le cours.
+ if(!lycee && profilEleve && profilEleve.classe==='3ème') return '';
  var approfondissement=lycee?'':((x&&typeof x[3]==='string')?x[3].trim():'');
  // Les anciens SVG embarqués sont volontairement écartés : le générateur contextuel fournit le schéma pertinent après le cours.
  if(approfondissement && /<svg[\s>]/i.test(approfondissement)) approfondissement='';
- if(!texte&&!approfondissement)return '<div class="course-development"><p>Cette leçon présente les connaissances essentielles. Relis les définitions et les notions ci-dessus, puis passe aux exemples et aux exercices pour vérifier que tu sais les mobiliser.</p></div>';
+ if(!texte&&!approfondissement){if(profilEleve && ['6ème','5ème'].indexOf(profilEleve.classe)>=0)return '';return '<div class="course-development"><p>Cette leçon présente les connaissances essentielles. Relis les définitions et les notions ci-dessus, puis passe aux exemples et aux exercices pour vérifier que tu sais les mobiliser.</p></div>';}
  return '<section class="course-development course-professor">'+
    (texte?'<div class="course-explanation">'+rendreNotionsEnLignes(texte)+'</div>':'')+
    (approfondissement?'<div class="course-deepening">'+approfondissement+'</div>':'')+
@@ -2929,7 +3215,25 @@ function blocPistePedagogique(matiere,lecon){
  return '<div class="teacher-challenge" data-matiere="'+echapperHTMLMini(matiere&&matiere.n?matiere.n:'')+'" data-chapitre="'+echapperHTMLMini(titre)+'"><strong>🎓 À toi de vérifier ce que tu as compris</strong><p>'+echapperHTMLMini(exercice)+'</p><button type="button" class="tab" onclick="ouvrirPisteAssistant(this)">🤖 Travailler avec Mini-Prof</button><div class="piste-correction-cachee" hidden>'+echapperHTMLMini(correction)+'</div></div>';
 }
 
-function openLesson(i,k){var all=document.querySelectorAll('.lesson-book');all.forEach(function(d,n){d.open=(n===k)});var target=all[k];if(target)animateBookPage(target);}
+var retourEntrainementMini=null;
+function revoirLeconDepuisEntrainement(i,k){
+ var reponses=[],corrections=[];
+ var cartes=app.querySelectorAll('[id^="exercice-entrainement-"]');
+ cartes.forEach(function(c){var index=Number(c.id.replace('exercice-entrainement-',''));var zone=c.querySelector('textarea');var corr=c.querySelector('.why');reponses[index]=zone?zone.value:'';corrections[index]=corr?!corr.hidden:false;});
+ retourEntrainementMini={matiere:i,chapitre:k,reponses:reponses,corrections:corrections};
+ openLesson(i,k);
+}
+function retournerEntrainementMini(){
+ if(!retourEntrainementMini)return;
+ var contexte=retourEntrainementMini;
+ retourEntrainementMini=null;
+ subj(contexte.matiere,3);
+ (contexte.reponses||[]).forEach(function(val,index){var zone=document.getElementById('reponse-entrainement-'+index);if(zone)zone.value=val;});
+ (contexte.corrections||[]).forEach(function(visible,index){var carte=document.getElementById('exercice-entrainement-'+index),corr=carte&&carte.querySelector('.why');if(corr)corr.hidden=!visible;});
+ var cible=document.getElementById('exercice-entrainement-'+contexte.chapitre);
+ if(cible&&typeof cible.scrollIntoView==='function')cible.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function openLesson(i,k){var id='lesson-'+i+'-'+k;var target=document.getElementById(id);if(!target){subj(i,0);target=document.getElementById(id);}var all=document.querySelectorAll('.lesson-book');all.forEach(function(d){d.open=false;});if(target){target.open=true;if(retourEntrainementMini&&retourEntrainementMini.matiere===i){var page=target.querySelector('.book-page');if(page){var ancien=page.querySelector('.training-return-banner');if(ancien)ancien.remove();var retour=document.createElement('div');retour.className='training-return-banner';retour.style.cssText='display:flex;justify-content:flex-end;margin:0 0 12px;';retour.innerHTML='<button type="button" class="back" style="padding:10px 14px;border-radius:9px;font-weight:700" onclick="retournerEntrainementMini()">↩ Retour à l’entraînement</button>';page.insertBefore(retour,page.firstChild);}}if(typeof animateBookPage==='function')animateBookPage(target);if(typeof target.scrollIntoView==='function')target.scrollIntoView({behavior:'smooth',block:'start'});}}
 
 function teacherNext(button){
  var panel=button.closest('.teacher-panel');if(!panel)return;
@@ -2972,6 +3276,9 @@ function nettoyerMiniProfCollege(html){
  // On retire uniquement les blocs d'introduction et de redéfinition qui répètent le cours.
  contenu=contenu.replace(/(?:<br\s*\/?\s*>\s*){0,2}<b>🎯\s*Pourquoi apprendre cela\s*\?<\/b>[\s\S]*?(?=(?:<br\s*\/?\s*>\s*){2}<b>|$)/i,'');
  contenu=contenu.replace(/(?:<br\s*\/?\s*>\s*){0,2}<b>🔎\s*Comprendre(?: la notion)?<\/b>[\s\S]*?(?=(?:<br\s*\/?\s*>\s*){2}<b>|$)/i,'');
+ // Certaines fiches 6e utilisent un intitulé numéroté (« 1. Comprendre »).
+ // Il s'agit du même bloc de définition déjà affiché dans les notions du cours.
+ contenu=contenu.replace(/(?:<br\s*\/?\s*>\s*){0,2}<b>[^<]*\b\d+\.\s*Comprendre(?: la notion)?\s*<\/b>[\s\S]*?(?=(?:<br\s*\/?\s*>\s*){2}<b>|$)/i,'');
  contenu=contenu.replace(/^(?:\s*<br\s*\/?\s*>)+/i,'').replace(/(?:<br\s*\/?\s*>\s*){3,}/gi,'<br><br>');
  return contenu.trim();
 }
@@ -2986,9 +3293,22 @@ function subj(i,t){stopT();
  app.innerHTML=h;corrigerBalisesAffichees(app);window.scrollTo(0,0)}
 var Q,qi,sc,si;
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
-function quiz(i){si=i;qi=0;sc=0;var s=S[i],id=s.id,all=s.q.map(function(_,k){return k}),sn=seen[id]||[],pk=shuf(all.filter(function(k){return sn.indexOf(k)<0})).slice(0,QN);
- if(pk.length<QN){var rest=shuf(all.filter(function(k){return pk.indexOf(k)<0})).slice(0,QN-pk.length);sn=pk.slice();pk=pk.concat(rest)}else{sn=sn.concat(pk)}
- seen[id]=sn;save();Q=shuf(pk).map(function(k){return s.q[k]});ask()}
+function quiz(i){
+ si=i;qi=0;sc=0;var s=S[i],id=s.id;
+ var banque=(Array.isArray(s.q)?s.q:[]).map(function(q){
+  if(!Array.isArray(q)||typeof q[0]!=='string'||!q[0].trim()||!Array.isArray(q[1]))return null;
+  var choix=q[1].map(function(v){return String(v==null?'':v).trim()}).filter(function(v,k,a){return v&&a.indexOf(v)===k});
+  var bonne=Number(q[2]);
+  if(choix.length<3||!Number.isInteger(bonne)||bonne<0||bonne>=q[1].length)return null;
+  var bonneTexte=String(q[1][q[2]]==null?'':q[1][q[2]]).trim();
+  if(!bonneTexte||choix.indexOf(bonneTexte)<0)return null;
+  return [q[0],choix,choix.indexOf(bonneTexte),String(q[3]||'')];
+ }).filter(Boolean);
+ if(!banque.length){app.innerHTML='<div class="card"><h2>Quiz indisponible</h2><p>Les questions de cette matière doivent être vérifiées avant de lancer le quiz.</p><button class="back" onclick="subj('+i+',0)">Retour aux leçons</button></div>';return;}
+ var all=banque.map(function(_,k){return k}),sn=seen[id]||[],pk=shuf(all.filter(function(k){return sn.indexOf(k)<0})).slice(0,Math.min(QN,all.length));
+ if(pk.length<Math.min(QN,all.length)){var rest=shuf(all.filter(function(k){return pk.indexOf(k)<0})).slice(0,Math.min(QN,all.length)-pk.length);sn=pk.slice();pk=pk.concat(rest)}else{sn=sn.concat(pk)}
+ seen[id]=sn;save();Q=shuf(pk).map(function(k){return banque[k]});ask();
+}
 var TM;
 function stopT(){clearInterval(TM)}
 function startT(q){var t=20;stopT();var el=document.getElementById("tm"),bar=document.getElementById("tb");TM=setInterval(function(){t--;el.textContent=t+" s";bar.style.width=(t*5)+"%";if(t<=0){stopT();pick(null,q)}},1000)}

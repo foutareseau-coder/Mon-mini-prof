@@ -1,4 +1,4 @@
-a<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -2460,7 +2460,7 @@ s=s.replace(/\btimes\b/g,"×");
 
 // Nettoyer les retours à la ligne
 s=s.replace(/\\\s*\n/g,"\n");
-s=s.replace(/\\+/g,"");
+s=s;
 s=s.replace(/\n/g,"<br>");
 
  return s;
@@ -2693,15 +2693,21 @@ function gererEntreeEntrainement(event,index){
  return false;
 }
 function analyserReponseEntrainement(reponse,attendu){
- var normaliser=function(t){return String(t||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9,./-]+/g,' ')};
- var stop=new Set(('avec dans pour que qui quoi dont une des les aux leur leurs cette cela donc alors ainsi comme plus moins tres sont etre avoir faire peut peuvent doit doivent selon entre apres avant aussi chaque deux trois premier premiere exemple reponse attendu eleve texte phrase indique expliquer donner relever calculer resultat parce cette celui celle elles ils nous vous').split(' '));
- var a=normaliser(attendu),b=normaliser(reponse),tokens=a.split(/\s+/).filter(function(w){return (w.length>=4||/^\d+(?:[.,]\d+)?$/.test(w))&&!stop.has(w)});
- var uniques=[];tokens.forEach(function(w){if(uniques.indexOf(w)<0)uniques.push(w)});
- if(!uniques.length)return {niveau:'neutre',message:'Ta réponse est enregistrée. Compare-la avec la correction pour vérifier les éléments attendus.'};
- var trouves=uniques.filter(function(w){return (' '+b+' ').indexOf(' '+w+' ')>=0});
- var taux=trouves.length/uniques.length;
- if(taux>=0.45&&trouves.length>=2)return {niveau:'positif',message:'Bonne réponse probable : plusieurs éléments importants de la correction sont présents dans ta réponse ('+trouves.length+'/'+uniques.length+'). Vérifie tout de même la précision du raisonnement.'};
- return {niveau:'attention',message:'Réponse à revoir : certains éléments attendus semblent manquer ('+trouves.length+'/'+uniques.length+' mots-clés repérés). Ouvre la correction et complète ton raisonnement.'};
+ // Ne pas prétendre noter une réponse libre à partir d'une simple présence de mots-clés.
+ // Cette fonction confirme uniquement l'enregistrement et guide l'élève vers une comparaison raisonnée.
+ var longueur=String(reponse||'').trim().length;
+ if(!longueur)return {niveau:'neutre',message:'Écris une réponse avant de la valider.'};
+ return {niveau:'neutre',message:'Réponse enregistrée. Je ne la déclare pas correcte ou incorrecte automatiquement : compare les idées, les étapes du raisonnement et les résultats avec la correction. Tu peux modifier ta réponse puis la valider à nouveau.'};
+}
+function reinitialiserValidationEntrainement(index){
+ var zone=document.getElementById('reponse-entrainement-'+index);
+ var retour=document.getElementById('retour-reponse-entrainement-'+index);
+ var bouton=document.getElementById('valider-reponse-entrainement-'+index);
+ if(!zone)return;
+ zone.removeAttribute('data-validee');
+ if(retour){retour.hidden=true;retour.textContent='';retour.className='answer-feedback';}
+ if(bouton){bouton.disabled=false;bouton.textContent='Valider ma réponse';}
+ actualiserAccesCorrectionEntrainement(index);
 }
 function validerReponseEntrainement(event,index){
  var zone=document.getElementById('reponse-entrainement-'+index);
@@ -2723,7 +2729,7 @@ function validerReponseEntrainement(event,index){
   retour.hidden=false;
  }
  var bouton=document.getElementById('valider-reponse-entrainement-'+index);
- if(bouton){bouton.textContent='✓ Réponse validée';bouton.disabled=true;}
+ if(bouton){bouton.textContent='↻ Revalider ma réponse';bouton.disabled=false;}
  actualiserAccesCorrectionEntrainement(index);
 }
 function toggleCorrectionEntrainement(index){
@@ -2748,7 +2754,7 @@ function train(s){
   var documentEtude=texteEtudeEntrainement(s,lecons[k],e);
   var activiteEtude=texteEtudeEntrainement.activite;
   if(activiteEtude&&activiteEtude.question&&activiteEtude.correction){e=[activiteEtude.question,activiteEtude.correction];}
-  h+='<div class="card" id="exercice-entrainement-'+k+'"><h3>Chapitre '+(k+1)+' — '+echapperHTMLMini(titre)+'</h3>'+(documentEtude||'')+'<div class="training-question"><p><b>Consigne de l’exercice</b><br>'+echapperHTMLMini(e[0])+'</p></div><label for="reponse-entrainement-'+k+'"><b>Ta réponse</b></label><textarea id="reponse-entrainement-'+k+'" rows="3" placeholder="Écris ta réponse ici…" aria-label="Ta réponse pour '+echapperHTMLMini(titre)+'" oninput="actualiserAccesCorrectionEntrainement('+k+')" style="width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><button id="valider-reponse-entrainement-'+k+'" type="button" class="go" style="width:100%;margin-top:8px" onclick="validerReponseEntrainement(null,'+k+')">Valider ma réponse</button><div id="retour-reponse-entrainement-'+k+'" class="answer-feedback" hidden aria-live="polite"></div><button id="voir-correction-entrainement-'+k+'" type="button" class="tab" style="width:100%;margin-top:8px" disabled aria-disabled="true" onclick="toggleCorrectionEntrainement('+k+')">Voir la correction</button><div id="correction-entrainement-'+k+'" class="why" hidden>'+echapperHTMLMini(e[1])+'</div>'+(indexMatiere>=0&&k<lecons.length?'<button class="tab" style="width:100%;margin-top:8px" onclick="revoirLeconDepuisEntrainement('+indexMatiere+','+k+')">📖 Revoir cette partie de la leçon</button>':'')+'</div>';
+  h+='<div class="card" id="exercice-entrainement-'+k+'"><h3>Chapitre '+(k+1)+' — '+echapperHTMLMini(titre)+'</h3>'+(documentEtude||'')+'<div class="training-question"><p><b>Consigne de l’exercice</b><br>'+echapperHTMLMini(e[0])+'</p></div><label for="reponse-entrainement-'+k+'"><b>Ta réponse</b></label><textarea id="reponse-entrainement-'+k+'" rows="3" placeholder="Écris ta réponse ici…" aria-label="Ta réponse pour '+echapperHTMLMini(titre)+'" oninput="reinitialiserValidationEntrainement('+k+')" style="width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><button id="valider-reponse-entrainement-'+k+'" type="button" class="go" style="width:100%;margin-top:8px" onclick="validerReponseEntrainement(null,'+k+')">Valider ma réponse</button><div id="retour-reponse-entrainement-'+k+'" class="answer-feedback" hidden aria-live="polite"></div><button id="voir-correction-entrainement-'+k+'" type="button" class="tab" style="width:100%;margin-top:8px" disabled aria-disabled="true" onclick="toggleCorrectionEntrainement('+k+')">Voir la correction</button><div id="correction-entrainement-'+k+'" class="why" hidden>'+echapperHTMLMini(e[1])+'</div>'+(indexMatiere>=0&&k<lecons.length?'<button class="tab" style="width:100%;margin-top:8px" onclick="revoirLeconDepuisEntrainement('+indexMatiere+','+k+')">📖 Revoir cette partie de la leçon</button>':'')+'</div>';
  }
  return h;
 }
@@ -3365,10 +3371,10 @@ function blocPistePedagogique(matiere,lecon){
 
 var retourEntrainementMini=null;
 function revoirLeconDepuisEntrainement(i,k){
- var reponses=[],corrections=[],validations=[];
+ var reponses=[],corrections=[],validations=[],feedbacks=[];
  var cartes=app.querySelectorAll('[id^="exercice-entrainement-"]');
- cartes.forEach(function(c){var index=Number(c.id.replace('exercice-entrainement-',''));var zone=c.querySelector('textarea');var corr=c.querySelector('.why');reponses[index]=zone?zone.value:'';corrections[index]=corr?!corr.hidden:false;validations[index]=zone&&zone.getAttribute('data-validee')==='1';});
- retourEntrainementMini={matiere:i,chapitre:k,reponses:reponses,corrections:corrections,validations:validations};
+ cartes.forEach(function(c){var index=Number(c.id.replace('exercice-entrainement-',''));var zone=c.querySelector('textarea');var corr=c.querySelector('.why');reponses[index]=zone?zone.value:'';corrections[index]=corr?!corr.hidden:false;validations[index]=zone&&zone.getAttribute('data-validee')==='1';var fb=c.querySelector('.answer-feedback');feedbacks[index]=fb?{message:fb.textContent,niveau:(fb.className||'').replace('answer-feedback','').trim(),visible:!fb.hidden}:null;});
+ retourEntrainementMini={matiere:i,chapitre:k,reponses:reponses,corrections:corrections,validations:validations,feedbacks:feedbacks};
  openLesson(i,k);
 }
 function retournerEntrainementMini(){
@@ -3376,7 +3382,7 @@ function retournerEntrainementMini(){
  var contexte=retourEntrainementMini;
  retourEntrainementMini=null;
  subj(contexte.matiere,3);
- (contexte.reponses||[]).forEach(function(val,index){var zone=document.getElementById('reponse-entrainement-'+index);if(zone){zone.value=val;if(contexte.validations&&contexte.validations[index])zone.setAttribute('data-validee','1');actualiserAccesCorrectionEntrainement(index);var valider=document.getElementById('valider-reponse-entrainement-'+index);if(valider&&zone.getAttribute('data-validee')==='1'){valider.textContent='✓ Réponse validée';valider.disabled=true;}}});
+ (contexte.reponses||[]).forEach(function(val,index){var zone=document.getElementById('reponse-entrainement-'+index);if(zone){zone.value=val;if(contexte.validations&&contexte.validations[index])zone.setAttribute('data-validee','1');actualiserAccesCorrectionEntrainement(index);var valider=document.getElementById('valider-reponse-entrainement-'+index);if(valider&&zone.getAttribute('data-validee')==='1'){valider.textContent='↻ Revalider ma réponse';valider.disabled=false;}var fb=document.getElementById('retour-reponse-entrainement-'+index),etat=contexte.feedbacks&&contexte.feedbacks[index];if(fb&&etat){fb.textContent=etat.message||'';fb.className='answer-feedback '+(etat.niveau||'neutre');fb.hidden=!etat.visible;}}});
  (contexte.corrections||[]).forEach(function(visible,index){var carte=document.getElementById('exercice-entrainement-'+index),corr=carte&&carte.querySelector('.why'),btn=document.getElementById('voir-correction-entrainement-'+index);if(corr){corr.hidden=!visible;if(btn)btn.textContent=visible?'Masquer la correction':'Voir la correction';}});
  var cible=document.getElementById('exercice-entrainement-'+contexte.chapitre);
  if(cible&&typeof cible.scrollIntoView==='function')cible.scrollIntoView({behavior:'smooth',block:'start'});
@@ -3454,7 +3460,10 @@ function quiz(i){
  }).filter(Boolean);
  if(!banque.length){app.innerHTML='<div class="card"><h2>Quiz indisponible</h2><p>Les questions de cette matière doivent être vérifiées avant de lancer le quiz.</p><button class="back" onclick="subj('+i+',0)">Retour aux leçons</button></div>';return;}
  var all=banque.map(function(_,k){return k}),sn=seen[id]||[],pk=shuf(all.filter(function(k){return sn.indexOf(k)<0})).slice(0,Math.min(QN,all.length));
- if(pk.length<Math.min(QN,all.length)){var rest=shuf(all.filter(function(k){return pk.indexOf(k)<0})).slice(0,Math.min(QN,all.length)-pk.length);sn=pk.slice();pk=pk.concat(rest)}else{sn=sn.concat(pk)}
+ if(pk.length<Math.min(QN,all.length)){var rest=shuf(all.filter(function(k){return pk.indexOf(k)<0})).slice(0,Math.min(QN,all.length)-pk.length);pk=pk.concat(rest)}
+ sn=(sn||[]).concat(pk);
+ // Après un tour complet, on repart sur un nouveau cycle sans favoriser les questions déjà vues.
+ if(sn.length>=all.length)sn=[];
  seen[id]=sn;save();Q=shuf(pk).map(function(k){return banque[k]});ask();
 }
 var TM;

@@ -470,6 +470,11 @@ main::before, main:before { display:none !important; content:none !important; }
 .lycee-lesson-content p{margin:7px 0 12px;line-height:1.72}
 
 .teacher-scientific-diagram{padding:16px;background:#fbfdff;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden}.teacher-scientific-diagram>svg{display:block;width:100%;height:auto;max-height:360px;margin:12px auto;background:#fff;border:1px solid #e2e8f0;border-radius:10px}.teacher-scientific-diagram>strong{display:block;font-size:1rem;color:#17324d}.teacher-scientific-diagram>p{font-size:.92rem;line-height:1.55;color:#475569;margin:10px 2px 0}.teacher-scientific-diagram text{font-weight:500}.teacher-scientific-diagram path,.teacher-scientific-diagram line{vector-effect:non-scaling-stroke}
+
+/* Boutons d’accès à l’assistant : conserver le bleu distinctif, quelle que soit la matière. */
+.assistant-entry,.assistant-entry:hover{background:#e8f0fe!important;color:#1a56a5!important;border:2px solid #2563eb!important;box-shadow:0 3px 0 rgba(37,99,235,.22)!important}
+.assistant-entry b{color:#1a56a5!important}
+.assistant-entry small{color:#315b9b!important}
 </style>
 
 <style id="palette-bleu-petrole-mini-prof">
@@ -1604,12 +1609,12 @@ function home(){stopT();
   if(["Seconde","Première","Terminale"].indexOf(profilEleve.classe)>=0) h+='<div style="background:#FFFCF5;border-left:4px solid #B87548;padding:10px 12px;border-radius:8px;margin:10px 0;color:#233B3D"><b>Programme lycée :</b> cours classés par niveau et enseignement. Catalogue de la voie générale : les enseignements communs sont proposés à tous ; les deux spécialités et les options dépendent du parcours de l’élève. Les séries technologiques ont des programmes distincts.</div>';
   h+='<div class="home-section-title">Choisis ta matière</div><p class="sub">Explore les cours, découvre les explications illustrées et entraîne-toi.</p><div class="grid">';
   S.forEach(function(s,i){h+='<button class="sbtn" '+sty(s)+' onclick="subj('+i+',0)"><b>'+s.n+'</b><small>'+(best[s.id]!=null?'Meilleur score : '+best[s.id]+'/'+Math.min(QN,s.q.length):s.f.length+' leçons · Pas encore testé')+'</small></button>'});
-  h+='<button class="sbtn" style="background:#e8f0fe;color:#1a56a5" onclick="assistantIA()"><b>🤖 Assistant IA</b><small>Pose tes questions et obtiens de l’aide pour tes devoirs</small></button></div>';
+  h+='<button class="sbtn assistant-entry" onclick="assistantIA()"><b>🤖 Assistant IA</b><small>Pose tes questions et obtiens de l’aide pour tes devoirs</small></button></div>';
  }else{
   S = S4;
   h+='<div class="home-section-title">Ton espace scolaire</div><p class="sub">Ton espace scolaire est prêt.</p>'+
   '<div class="niveau-attente"><h3>📚 Les cours de '+profilEleve.classe+' arrivent progressivement</h3><p>Nous allons ajouter les matières, les leçons et les exercices adaptés à ce niveau. Les cours actuellement présents dans cette version sont ceux de 4ème : nous ne les afficherons pas comme s’ils correspondaient à ta classe.</p></div>'+
-  '<button class="go" onclick="assistantIA()">🤖 Poser une question au Mini-Prof</button>'+
+  '<button class="go assistant-entry" onclick="assistantIA()">🤖 Poser une question au Mini-Prof</button>'+
   '<button class="tab" style="width:100%;margin-top:10px" onclick="modifierProfil()">Changer de classe</button>';
  }
  app.innerHTML=h;corrigerBalisesAffichees(app);window.scrollTo(0,0)}

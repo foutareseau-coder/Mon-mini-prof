@@ -1967,9 +1967,23 @@ function validerProfil(){
  var nom=document.getElementById('profilNom');if(nom)profilEleve.nom=nom.value.trim();
  enregistrerProfil();home();
 }
+function classeValidePourAssistantMiniProf(classe){
+ classe=String(classe||'');
+ if(niveauxMiniProf.indexOf(classe)>=0)return true;
+ // Les classes professionnelles et technologiques sont des niveaux scolaires à part entière.
+ return !!((typeof classesPro!=='undefined'&&classesPro&&classesPro[classe])||
+           (typeof classesTech!=='undefined'&&classesTech&&classesTech[classe]));
+}
+function niveauxAssistantMiniProf(){
+ var niveaux=niveauxMiniProf.slice();
+ var classe=String(profilEleve&&profilEleve.classe||'');
+ // Ajouter le parcours spécialisé actuellement choisi au sélecteur.
+ if(classe&&niveaux.indexOf(classe)<0&&classeValidePourAssistantMiniProf(classe))niveaux.unshift(classe);
+ return niveaux;
+}
 function sauverClasseDepuisIA(classe){
- if(niveauxMiniProf.indexOf(classe)<0)return;
- profilEleve.classe=classe;
+ if(!classeValidePourAssistantMiniProf(classe))return;
+ profilEleve.classe=String(classe);
  enregistrerProfil();
 }
 
@@ -2789,10 +2803,10 @@ function assistantIA(conserverConversation){
  '<button class="tab" onclick="home()">← Retour</button>'+
  '<div class="card">'+
  '<h2>🤖 Mon Mini-Prof</h2>'+
- '<p>Ton assistant scolaire du collège au lycée !</p>'+
+ '<p>Ton assistant scolaire du CP à la Terminale, en voie générale, technologique ou professionnelle.</p>'+
  '<p><b>Choisis ta classe :</b></p>'+
  '<select id="niveauIA" onchange="sauverClasseDepuisIA(this.value)" style="width:100%;padding:10px;font:inherit;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:12px">'+
- niveauxMiniProf.map(function(n){return '<option value="'+n+'" '+(profilEleve.classe===n?'selected':'')+'>'+n+'</option>'}).join('')+
+ niveauxAssistantMiniProf().map(function(n){return '<option value="'+echapperHTMLMini(n)+'" '+(profilEleve.classe===n?'selected':'')+'>'+echapperHTMLMini(n)+'</option>'}).join('')+
  '</select>'+
  '<button class="tab" onclick="nouvelleConversationIA()">＋ Nouvelle conversation</button>'+
  '<div id="conversationIA" style="display:flex;flex-direction:column;gap:10px;margin:15px 0"></div>'+
@@ -3021,6 +3035,8 @@ async function envoyerIA(){
  if(!q && fichiers.length===0)return;
 
  var niveau=document.getElementById("niveauIA").value;
+ // Envoyer explicitement le parcours complet pour éviter toute assimilation à une classe générale.
+ var messageAvecNiveau="NIVEAU SCOLAIRE EXACT À RESPECTER : "+niveau+".\nTu dois adapter le vocabulaire, les connaissances, les exemples et la difficulté à ce niveau précis. Ne remplace jamais ce niveau par la 4ème ou par une classe générale. Pour un Bac professionnel, raisonne au niveau de la classe de Bac pro indiquée et contextualise les exemples dans la spécialité professionnelle sélectionnée.\n\n"+messagePourIA;
 
  btn.disabled=true;
  btn.textContent="Mon Mini-Prof réfléchit...";
@@ -3063,7 +3079,7 @@ async function envoyerIA(){
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
-    message:messagePourIA,
+    message:messageAvecNiveau,
     niveau:niveau,
     history:window.historiqueIA,
     files:fichiersEnvoyes

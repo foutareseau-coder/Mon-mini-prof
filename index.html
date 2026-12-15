@@ -1168,6 +1168,48 @@ main{scroll-margin-top:12px}
 #app .home-section-title{margin-top:3px!important;margin-bottom:2px!important}
 #app .home-section-title+.sub{margin-top:2px!important;margin-bottom:5px!important}
 </style>
+<style id="v59-45-accueil-mobile-adapte">
+/* v59.45 — adaptation téléphone uniquement. Les règles PC restent strictement inchangées. */
+@media (max-width:700px){
+  body:has(#app .home-welcome) main{box-sizing:border-box!important;width:100%!important;max-width:100%!important;padding:9px 10px 22px!important;}
+  body:has(#app .home-welcome) #app{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;}
+  #app .profile-bar{box-sizing:border-box!important;width:100%!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;padding:7px 9px!important;margin:0 0 7px!important;}
+  #app .profile-bar>div{flex:1 1 155px!important;min-width:0!important;gap:7px!important;}
+  #app .profile-bar>div>div:last-child{min-width:0!important;overflow-wrap:anywhere!important;font-size:13px!important;line-height:1.25!important;}
+  #app .profile-bar>button{flex:0 0 auto!important;max-width:100%!important;padding:7px 9px!important;font-size:12px!important;white-space:normal!important;}
+  #app .profile-avatar{width:32px!important;height:32px!important;flex:0 0 32px!important;font-size:19px!important;}
+  #app .home-welcome{box-sizing:border-box!important;width:100%!important;margin:5px 0 7px!important;padding:10px 12px!important;border-left-width:4px!important;border-radius:7px 13px 7px 7px!important;}
+  #app .home-welcome:after{right:9px!important;top:5px!important;font-size:42px!important;}
+  #app .home-welcome h1{position:relative!important;z-index:1!important;font-size:clamp(19px,5.4vw,25px)!important;line-height:1.16!important;overflow-wrap:anywhere!important;margin:0 0 4px!important;}
+  #app .home-welcome p{position:relative!important;z-index:1!important;font-size:12px!important;line-height:1.35!important;}
+  #app .home-parcours{box-sizing:border-box!important;width:100%!important;margin:4px 0 7px!important;padding:0!important;}
+  #app .home-parcours .sub{font-size:11px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important;}
+  #app .home-section-title{display:flex!important;align-items:center!important;gap:7px!important;margin:7px 0 5px!important;font-size:17px!important;line-height:1.2!important;}
+  #app .home-section-title:after{min-width:10px!important;}
+  #app .home-section-title+p.sub{display:block!important;font-size:11px!important;line-height:1.35!important;margin:0 0 7px!important;}
+  /* Encarts de programme : texte entièrement lisible, sans débordement horizontal. */
+  #app>div[style*="border-left:3px solid #B87548"],
+  #app>div[style*="border-left: 3px solid #B87548"]{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:5px 0 7px!important;padding:7px 9px!important;font-size:11px!important;line-height:1.4!important;overflow-wrap:anywhere!important;}
+  #app .grid{box-sizing:border-box!important;width:100%!important;max-width:100%!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;margin:0!important;}
+  #app .sbtn.subject-tile{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:104px!important;height:auto!important;aspect-ratio:auto!important;padding:9px 7px!important;gap:5px!important;overflow:hidden!important;border-radius:12px!important;}
+  #app .sbtn.subject-tile .subject-icon{width:23px!important;height:23px!important;flex:0 0 23px!important;font-size:15px!important;}
+  #app .sbtn.subject-tile>b{display:block!important;width:100%!important;min-width:0!important;min-height:2.35em!important;font-size:clamp(12px,3.5vw,15px)!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;}
+  #app .sbtn.subject-tile .subject-progress-track{width:75%!important;max-width:100%!important;}
+  #app .sbtn.subject-tile .subject-compact-count{font-size:9px!important;line-height:1.15!important;white-space:normal!important;}
+  #app .sbtn.subject-tile.assistant-entry{min-height:104px!important;}
+}
+@media (max-width:360px){
+  body:has(#app .home-welcome) main{padding-left:8px!important;padding-right:8px!important;}
+  #app .grid{gap:6px!important;}
+  #app .sbtn.subject-tile{min-height:98px!important;padding:7px 5px!important;}
+  #app .sbtn.subject-tile>b{font-size:11px!important;}
+  #app .profile-bar>button{font-size:11px!important;padding:6px 7px!important;}
+}
+@media (min-width:521px) and (max-width:700px){
+  #app .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;}
+  #app .sbtn.subject-tile{min-height:100px!important;}
+}
+</style>
 </head>
 <body>
 <div aria-label="Accueil de Mon Mini-Prof" id="cover" role="main">
@@ -6401,6 +6443,84 @@ body:has(.lesson-book[open]) .lesson-index,
   #app [data-revision-stage="0"] .lesson-book[open] .lesson-top-nav{margin-top:0!important}
 }
 </style>
+
+<style id="v59-47-mobile-mini-prof-assistant-4-colonnes">
+/* v59.47 — téléphone uniquement : cartes matières en 4 colonnes et blocs pédagogiques/assistant réorganisés. */
+@media (max-width:520px){
+  /* Quatre cartes par ligne sur l'écran d'accueil, sans toucher au PC. */
+  #app .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important;}
+  #app .sbtn.subject-tile,#app .sbtn.subject-tile.assistant-entry{
+    box-sizing:border-box!important;min-width:0!important;min-height:0!important;height:auto!important;
+    aspect-ratio:1/1!important;padding:6px 3px!important;gap:3px!important;border-radius:9px!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    overflow:hidden!important;white-space:normal!important;
+  }
+  #app .sbtn.subject-tile .subject-icon{width:19px!important;height:19px!important;flex:0 0 19px!important;font-size:12px!important;border-radius:5px!important;}
+  #app .sbtn.subject-tile>b{display:-webkit-box!important;width:100%!important;min-height:0!important;max-height:2.35em!important;
+    overflow:hidden!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;
+    font-size:clamp(9px,2.7vw,11px)!important;line-height:1.13!important;text-align:center!important;overflow-wrap:anywhere!important;}
+  #app .sbtn.subject-tile small{font-size:7px!important;line-height:1.05!important;max-width:100%!important;white-space:normal!important;}
+  #app .sbtn.subject-tile .subject-progress-track{width:72%!important;height:3px!important;flex:0 0 3px!important;margin:1px 0 0!important;}
+  #app .sbtn.subject-tile .subject-compact-count{font-size:7px!important;}
+
+  /* Mini-Prof t'explique pas à pas : carte compacte, lisible et sans débordement horizontal. */
+  #app .teacher-panel,#app:has(.lesson-book[open]) .teacher-panel{
+    box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:flex-start!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+    margin:9px 0 12px!important;padding:9px!important;gap:8px!important;border-radius:11px!important;overflow:visible!important;
+  }
+  #app .teacher-panel>img,#app:has(.lesson-book[open]) .teacher-panel>img{
+    display:block!important;visibility:visible!important;flex:0 0 34px!important;width:34px!important;height:34px!important;
+    max-width:34px!important;max-height:34px!important;object-fit:contain!important;margin:1px 0 0!important;
+  }
+  #app .teacher-talk,#app:has(.lesson-book[open]) .teacher-talk{
+    display:block!important;flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;
+    height:auto!important;max-height:none!important;overflow:visible!important;font-size:12px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+  }
+  #app .teacher-talk h3,#app:has(.lesson-book[open]) .teacher-talk h3{
+    display:block!important;font-size:14px!important;line-height:1.2!important;margin:0 0 5px!important;white-space:normal!important;
+  }
+  #app .teacher-talk p,#app .teacher-talk li,#app .teacher-talk .teacher-step,
+  #app:has(.lesson-book[open]) .teacher-talk p,#app:has(.lesson-book[open]) .teacher-talk li,#app:has(.lesson-book[open]) .teacher-talk .teacher-step{
+    display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;white-space:normal!important;
+    font-size:12px!important;line-height:1.35!important;margin:3px 0!important;overflow-wrap:anywhere!important;
+  }
+  #app .teacher-panel ul,#app .teacher-panel ol{padding-left:16px!important;margin:4px 0!important;}
+  #app .teacher-panel li{margin:2px 0!important;}
+  #app .teacher-panel.lycee-teacher{padding:9px!important;}
+  #app .teacher-panel.lycee-teacher>img{display:none!important;}
+  #app .lycee-mini-prof,#app .teacher-content{font-size:12px!important;line-height:1.35!important;overflow-wrap:anywhere!important;}
+  #app .lycee-mini-prof h4{font-size:13px!important;line-height:1.2!important;margin:6px 0 4px!important;}
+  #app .teacher-example{padding:7px!important;margin:5px 0!important;overflow-wrap:anywhere!important;}
+
+  /* Écran assistant : une colonne, marges réduites, bulles adaptées à la largeur du téléphone. */
+  #app:has(#niveauIA)>.card,#app:has(#niveauIA) .card{
+    box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    margin:6px 0!important;padding:11px!important;border-radius:12px!important;
+  }
+  #app:has(#niveauIA) .card h2{font-size:20px!important;line-height:1.2!important;margin:2px 0 7px!important;}
+  #app:has(#niveauIA) .card>p{font-size:13px!important;line-height:1.35!important;margin:5px 0 8px!important;}
+  #app:has(#niveauIA) #niveauIA{box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:10px!important;font-size:15px!important;margin-bottom:8px!important;}
+  #app:has(#niveauIA) #conversationIA{box-sizing:border-box!important;width:100%!important;min-width:0!important;gap:8px!important;margin:9px 0!important;}
+  #app:has(#niveauIA) #conversationIA>div{box-sizing:border-box!important;width:fit-content!important;max-width:94%!important;min-width:0!important;padding:9px 10px!important;border-radius:12px!important;font-size:13px!important;line-height:1.4!important;overflow-wrap:anywhere!important;word-break:normal!important;}
+  #app:has(#niveauIA) #conversationIA img,#app:has(#niveauIA) #conversationIA svg{max-width:100%!important;height:auto!important;}
+  #app:has(#niveauIA) .composer-ia{box-sizing:border-box!important;width:100%!important;min-width:0!important;gap:5px!important;padding:6px!important;border-radius:14px!important;align-items:flex-end!important;}
+  #app:has(#niveauIA) .composer-ia textarea{box-sizing:border-box!important;min-width:0!important;width:0!important;flex:1 1 0!important;min-height:42px!important;max-height:120px!important;padding:8px 3px!important;font-size:14px!important;line-height:1.35!important;}
+  #app:has(#niveauIA) .plus-ia,#app:has(#niveauIA) .send-ia{flex:0 0 36px!important;width:36px!important;height:36px!important;font-size:20px!important;}
+  #app:has(#niveauIA) .menu-ajout-ia{left:0!important;bottom:50px!important;min-width:min(220px,85vw)!important;}
+  #app:has(#niveauIA) #listeFichiersIA{max-width:100%!important;overflow-wrap:anywhere!important;font-size:12px!important;}
+}
+@media(max-width:360px){
+  #app .grid{gap:4px!important;}
+  #app .sbtn.subject-tile,#app .sbtn.subject-tile.assistant-entry{padding:5px 2px!important;}
+  #app .sbtn.subject-tile .subject-icon{width:17px!important;height:17px!important;flex-basis:17px!important;font-size:11px!important;}
+  #app .sbtn.subject-tile>b{font-size:9px!important;}
+  #app .teacher-panel,#app:has(.lesson-book[open]) .teacher-panel{padding:7px!important;gap:6px!important;}
+  #app .teacher-panel>img,#app:has(.lesson-book[open]) .teacher-panel>img{flex-basis:30px!important;width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important;}
+  #app:has(#niveauIA) .card{padding:9px!important;}
+}
+</style>
+
 </body>
 </html>
 <!-- v58.24 : pagination horizontale à l’intérieur des leçons, contenu pédagogique conservé. -->

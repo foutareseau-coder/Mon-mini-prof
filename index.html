@@ -1263,7 +1263,6 @@ main{scroll-margin-top:12px}
 @media(max-width:420px){.mmp-reward-symbol{font-size:2.9rem}.mmp-trophy-reward{gap:8px;padding:10px}.mmp-good .mmp-reward-symbol,.mmp-progress .mmp-reward-symbol{width:min(72vw,230px);height:min(78vw,245px);font-size:0}.mmp-good,.mmp-progress{width:96%;min-height:350px;padding:20px 12px}.mmp-good .mmp-reward-copy strong,.mmp-progress .mmp-reward-copy strong{font-size:1.35rem}.mmp-reward-mascot{width:104px;max-height:125px}.mmp-perfect-gif{width:126px;max-height:145px}.mmp-trophy-reward .mmp-reward-copy strong{font-size:.98rem}.mmp-trophy-reward .mmp-reward-copy>span:last-child{font-size:.82rem}}
 @media(prefers-reduced-motion:reduce){.mmp-perfect-gif{animation:none!important}}
 </style>
-<meta name="application-version" content="59.77"><!-- v59.77 : accepte le résultat numérique exact d’un exercice de calcul même si la correction développe les étapes. -->
 </head>
 <body>
 <div aria-label="Accueil de Mon Mini-Prof" id="cover" role="main">
@@ -3981,7 +3980,7 @@ function enrichirBanqueQuizDepuisExercices(s){
   // Écarter les titres/étiquettes qui ne constituent pas une consigne d'élève.
   if(/^\[(?:brevet|eps|projet|strategie|securite|atelier|defi|revision)[^\]]*\]$/i.test(enonce))return;
   var q=[enonce,[correction],0,'Compare ta réponse à la correction. Repère les étapes ou les éléments indispensables et vérifie que tu as bien répondu à toute la consigne.'];
-  q._type='ouverte';q._niveauQuiz='reinvestir';q._source='exercices-existants-v5969';q._reponseAttendue=correction;
+  q._type='ouverte';q._niveauQuiz='reinvestir';q._source='exercices-existants-v5969';
   q._lessonIndex=index<s.f.length?index:-1;
   s.q.push(q);deja[cle]=true;ajouts++;
  });
@@ -4032,6 +4031,35 @@ function quiz(i){
 var TM;
 function stopT(){clearInterval(TM)}
 function startT(q){var t=20;stopT();var el=document.getElementById("tm"),bar=document.getElementById("tb");TM=setInterval(function(){t--;if(el)el.textContent=t+" s";if(bar)bar.style.width=(t*5)+"%";if(t<=0){stopT();if(el)el.textContent="Temps écoulé";var root=document.querySelector('[data-revision-quiz="question"]');if(root&&typeof pick==='function')pick(null,q);}},1000)}
+/* v59.77 — Les unités sont reconnues avec ou sans espace, en abrégé ou en toutes lettres. */
+function normaliserUniteMiniProf(texte){
+ return String(texte||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/²/g,'2').replace(/³/g,'3').replace(/\s+/g,'').replace(/,/g,'.');
+}
+function definitionsUnitesMiniProf(){
+ return [
+  ['kg',/(?:kg(?![a-z])|kilogrammes?|kilos?)/],['g',/(?:g(?![a-z])|grammes?)/],['mg',/(?:mg(?![a-z])|milligrammes?)/],['t',/(?:t(?![a-z])|tonnes?)/],
+  ['km',/(?:km(?![a-z])|kilometres?)/],['cm',/(?:cm(?![a-z])|centimetres?)/],['mm',/(?:mm(?![a-z])|millimetres?)/],['m',/(?:m(?![a-z])|metres?)/],
+  ['km/h',/(?:km\/h|kmh-1|kilometres?parheure)/],['m/s',/(?:m\/s|metres?parseconde)/],
+  ['m3',/(?:m3|metrescubes?)/],['cm3',/(?:cm3|centimetrescubes?)/],['L',/(?:l(?![a-z])|litres?)/],['mL',/(?:ml(?![a-z])|millilitres?)/],['cL',/(?:cl(?![a-z])|centilitres?)/],
+  ['h',/(?:h(?![a-z])|heures?)/],['min',/(?:min(?![a-z])|minutes?)/],['s',/(?:s(?![a-z])|secondes?)/],
+  ['m2',/(?:m2|metrescarres?)/],['cm2',/(?:cm2|centimetrescarres?)/],['km2',/(?:km2|kilometrescarres?)/],['ha',/(?:ha(?![a-z])|hectares?)/],
+  ['°C',/(?:°c|degres?celsius)/],['°F',/(?:°f|degres?fahrenheit)/],['°',/(?:degres?)/],['€',/(?:€|euros?)/],
+  ['N',/(?:n(?![a-z])|newtons?)/],['J',/(?:j(?![a-z])|joules?)/],['W',/(?:w(?![a-z])|watts?)/],['kW',/(?:kw(?![a-z])|kilowatts?)/],['Wh',/(?:wh(?![a-z])|wattheures?)/],['kWh',/(?:kwh(?![a-z])|kilowattheures?)/],
+  ['Pa',/(?:pa(?![a-z])|pascals?)/],['bar',/(?:bar(?![a-z])|bars)/],['g/L',/(?:g\/l|grammes?parlitre)/],['kg/m3',/(?:kg\/m3|kilogrammes?parmetrecube)/],['mol',/(?:mol(?![a-z])|moles?)/],['mol/L',/(?:mol\/l|moles?parlitre)/]
+ ];
+}
+function unitesAttenduesDansReponseMiniProf(texte){
+ var t=normaliserUniteMiniProf(texte),trouve=[];
+ definitionsUnitesMiniProf().forEach(function(d){var motif=new RegExp('\\d+(?:\\.\\d+)?'+d[1].source,'i');if(motif.test(t))trouve.push(d[0]);});
+ var composites={'km/h':['km'],'m/s':['m'],'m3':['m'],'cm3':['cm'],'m2':['m'],'cm2':['cm'],'km2':['km'],'kg/m3':['kg','m3','m'],'g/L':['g','L'],'mol/L':['mol','L']};
+ Object.keys(composites).forEach(function(c){if(trouve.indexOf(c)>=0)trouve=trouve.filter(function(u){return composites[c].indexOf(u)<0;});});
+ return trouve;
+}
+function reponseContientUniteAttendueMiniProf(reponse,unites){
+ if(!unites||!unites.length)return true;
+ var t=normaliserUniteMiniProf(reponse),defs=definitionsUnitesMiniProf();
+ return unites.some(function(u){var d=defs.find(function(x){return x[0]===u;});return !!(d&&new RegExp('\\d+(?:\\.\\d+)?'+d[1].source,'i').test(t));});
+}
 function ask(){
  var s=S[si],item=Q[qi],q=item.data,ouverte=q._type==='ouverte';
  var h='<div '+sty(s)+' data-revision-stage="2" data-revision-quiz="question"><button class="back" onclick="home()">‹ Matières</button><h2>'+s.n+'</h2>'+tabs(si,2)+'<div class="prog"><i style="width:'+(qi/Q.length*100)+'%"></i></div><p class="sub">Question '+(qi+1)+' sur '+Q.length+(ouverte?'<b style="float:right">Réponse libre</b>':'<b id="tm" style="float:right">20 s</b>')+'</p>';
@@ -4059,55 +4087,40 @@ function ask(){
   bouton.onclick=function(){
    var saisie=champ.value.trim();
    if(!saisie){champ.focus();actualiserBoutonReponse();return;}
-   var attendue=String(q._reponseAttendue||q[1]&&q[1][0]||'').trim();
-   q._reponseEleve=saisie;
-   q._reponseVerifiee=verifierReponseLibreMiniProf(saisie,attendue,q[0]);
-   champ.readOnly=true;
-   var resultat=q._reponseVerifiee?'<b>✅ Bonne réponse !</b><p>Ta réponse correspond à la réponse attendue.</p>':'<b>❌ Réponse incorrecte.</b><p>Ta réponse ne correspond pas à la réponse attendue. Lis la correction, puis réessaie de comprendre la méthode.</p>';
-   document.getElementById('correctionOuverte').innerHTML='<div class="exp"><b>Ta réponse</b><p>'+echapperHTMLMini(saisie)+'</p></div><div class="exp"><b>Résultat de la vérification</b>'+resultat+'</div><div class="exp"><b>Réponse attendue</b><p>'+echapperHTMLMini(attendue)+'</p></div>';
+   q._reponseEleve=saisie;champ.readOnly=true;
+   document.getElementById('correctionOuverte').innerHTML='<div class="exp"><b>Ta réponse</b><p>'+echapperHTMLMini(saisie)+'</p></div><div class="exp"><b>Correction proposée</b><p>'+echapperHTMLMini(q[1][0])+'</p></div><p class="sub">Compare les deux réponses et vérifie que les idées essentielles sont présentes.</p>';
    bouton.style.display='none';
-   document.getElementById('o').innerHTML='<button class="opt" data-r="'+(q._reponseVerifiee?'1':'0')+'" id="continuerReponseLibre">Continuer</button>';
-   var suite=document.getElementById('continuerReponseLibre');suite.onclick=function(){pick(suite,q)};
+   document.getElementById('o').innerHTML='<button class="opt" data-r="1" id="reponseReussie">Ma réponse contient les éléments essentiels</button><button class="opt" data-r="0">Je dois encore la retravailler</button>';
+   Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){pick(b,q)}});
   };
  }else{
   Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){pick(b,q)}});startT(q);
  }
 }
-function normaliserReponseLibreMiniProf(texte){
- return String(texte||'').toLocaleLowerCase('fr-FR').normalize('NFD')
-  .replace(/[\u0300-\u036f]/g,'')
-  .replace(/[’‘]/g,"'").replace(/[−–—]/g,'-').replace(/×/g,'x').replace(/÷/g,'/')
-  .replace(/[.,;:!?"'`()\[\]{}]/g,' ')
-  .replace(/\s+/g,' ').trim();
-}
-function verifierReponseLibreMiniProf(reponse,attendue,enonce){
- var a=normaliserReponseLibreMiniProf(reponse),b=normaliserReponseLibreMiniProf(attendue);
- if(!a||!b)return false;
- // Une réponse rédigée complète reste acceptée telle quelle.
- if(a===b)return true;
- // Pour un exercice de calcul, une correction détaillée peut contenir le résultat
- // au milieu ou à la fin d'une explication. On accepte alors le résultat seul,
- // mais uniquement s'il est explicitement écrit après un signe égal et que
- // l'élève a saisi exclusivement une valeur numérique (pas une réponse vague).
- var calcul=/\b(calcul|calcule|effectue|developpe|factoris|resous|determine|donne le resultat|combien)\b/i.test(String(enonce||''));
- if(calcul){
-  var texte=String(attendue||'').replace(/\u00a0/g,' ');
-  var correspondances=Array.from(texte.matchAll(/=\s*(-?\d+(?:[.,]\d+)?)(?:\s*(?:€|%|cm²|m²|cm|m|km|kg|g|L|h|min|s))?\s*(?=[.!?;:]|$)/g));
-  if(correspondances.length){
-   var resultat=normaliserReponseLibreMiniProf(correspondances[correspondances.length-1][1]);
-   var saisieNumerique=String(reponse||'').trim().replace(/\s/g,'').replace(',','.');
-   var attenduNumerique=String(correspondances[correspondances.length-1][1]).replace(',','.');
-   if(/^-?\d+(?:\.\d+)?$/.test(saisieNumerique)&&Number(saisieNumerique)===Number(attenduNumerique))return true;
+function pick(b,q){
+ // Double sécurité : empêcher toute validation positive d'une réponse libre vide,
+ // même si le bouton est déclenché autrement que par un clic normal.
+ if(q&&q._type==='ouverte'&&b&&b.dataset.r==='1'){
+  var champReponse=document.getElementById('reponseOuverte');
+  var unitesRequises=unitesAttenduesDansReponseMiniProf(q[1]&&q[1][0]);
+  if(champReponse&&unitesRequises.length&&!reponseContientUniteAttendueMiniProf(champReponse.value,unitesRequises)){
+   var fbUnite=document.getElementById('fb');
+   if(fbUnite)fbUnite.innerHTML='<p class="sub" role="alert" style="color:var(--ko);font-weight:700">⚠️ Il manque l’unité de mesure dans ta réponse. Le nombre seul ne suffit pas : ajoute une unité adaptée (par exemple g, kg, L, m, cm, min ou °C), puis valide à nouveau.</p>';
+   if(champReponse)champReponse.focus();
+   return;
+  }
+  if(!champReponse||!champReponse.value.trim()||!String(q._reponseEleve||'').trim()){
+   var avertissement=document.getElementById('fb');
+   if(avertissement)avertissement.innerHTML='<p class="sub" role="alert">Écris d’abord ta réponse dans le champ, puis compare-la à la correction pour pouvoir valider ta réussite.</p>';
+   if(champReponse)champReponse.focus();
+   return;
   }
  }
- return false;
-}
-function pick(b,q){
  stopT();var all=document.querySelectorAll(".opt"),good=b?b.dataset.r==="1":false;
  if(good)sc++;else erreursQuiz.push({questionOrder:qi+1,question:q[0],lessonIndex:trouverLeconPourQuestion(S[si],q,Q[qi].sourceIndex)});
  Array.prototype.forEach.call(all,function(x){x.disabled=true;if(x.dataset.r==="1")x.classList.add("ok")});
  if(!good&&b)b.classList.add("ko");
- var last=qi===Q.length-1,libelle=q._type==='ouverte'?(good?'Bonne réponse validée.':'Réponse incorrecte : la réponse attendue est affichée.'):(good?'Bravo !':b?'Pas tout à fait.':'Temps écoulé !');
+ var last=qi===Q.length-1,libelle=q._type==='ouverte'?(good?'Auto-évaluation positive.':'Notion à retravailler.'):(good?'Bravo !':b?'Pas tout à fait.':'Temps écoulé !');
  document.getElementById("fb").innerHTML='<div class="exp"><b>'+libelle+'</b> '+echapperHTMLMini(q[3])+'</div><button class="go" id="nx">'+(last?'Voir mon bilan':'Question suivante')+'</button>';
  document.getElementById("nx").focus();
  document.getElementById("nx").onclick=function(){if(last)end();else{qi++;ask()}}}
@@ -4678,7 +4691,7 @@ body:has(.lesson-book[open]) .lesson-index,
        var correctionOuverte=bonneReponse||String(l[6]||'').trim();
        if(enonce&&correctionOuverte){
         var ouverte=[enonce,[correctionOuverte],0,'Compare ta réponse à la correction. Si une étape ou une notion manque, reprends la leçon correspondante.'];
-        ouverte._type='ouverte';ouverte._lessonIndex=k;ouverte._reponseAttendue=correctionOuverte;q.push(ouverte);
+        ouverte._type='ouverte';ouverte._lessonIndex=k;q.push(ouverte);
        }
       }
     });

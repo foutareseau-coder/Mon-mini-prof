@@ -3991,6 +3991,10 @@ function quiz(i){
  si=i;qi=0;sc=0;erreursQuiz=[];
  var s=S[i];
  if(s)enrichirBanqueQuizDepuisExercices(s);
+ // CM1 : aucun exercice à réponse libre dans les quiz. On conserve les QCM.
+ if(profilEleve.classe==='CM1'&&s&&Array.isArray(s.q)){
+  s.q=s.q.filter(function(q){return q&&q._type!=='ouverte'&&q._type!=='open';});
+ }
  if(!s||!Array.isArray(s.q)||!s.q.length){
   app.innerHTML='<div class="profil-card"><h2>Quiz indisponible</h2><p>Cette matière ne possède pas encore de questions vérifiées. Tu peux consulter la leçon ou choisir une autre matière.</p><button class="go" onclick="subj('+i+',0)">Voir les leçons</button><button class="back" onclick="home()">Retour aux matières</button></div>';
   window.scrollTo(0,0);return;
@@ -5315,6 +5319,187 @@ body:has(.lesson-book[open]) .lesson-index,
     emc:[['Que signifie l’égalité des droits ?',['Les mêmes droits fondamentaux pour tous','Les mêmes goûts pour tous','Les mêmes métiers pour tous'],0,'L’égalité porte sur les droits et la dignité des personnes.',0],['Quelle information doit rester confidentielle ?',['Une information personnelle','La météo publique','Le nom d’une ville'],0,'Une information personnelle doit être protégée.',0],['Comment résoudre un désaccord calmement ?',['Écouter et expliquer son point de vue','Crier plus fort','Insulter'],0,'Le dialogue aide à comprendre les points de vue.',1],['Pourquoi vérifier une information avant de la partager ?',['Pour éviter de diffuser une erreur','Pour aller plus vite','Pour remplacer les sources'],0,'La vérification limite la diffusion de fausses informations.',2],['Quel comportement est une discrimination ?',['Écarter quelqu’un à cause de son handicap','Inviter tout le monde','Partager le matériel'],0,'Traiter injustement une personne à cause de son handicap constitue une discrimination.',2]]
    }
   };
+  // v59.79 : enrichissement des quiz du CP au CM1.
+  // Chaque question est un QCM autonome, avec trois propositions et une correction.
+  window.ajoutsQuizPrimaire={
+   CP:{
+    maths:[
+     ['Combien font 7 + 5 ?',['11','12','13'],1,'7 + 5 = 12.',0],
+     ['Quel nombre vient juste avant 30 ?',['29','31','20'],0,'29 vient juste avant 30.',0],
+     ['Lina a 10 billes. Elle en perd 3. Combien lui en reste-t-il ?',['6 billes','7 billes','8 billes'],1,'10 − 3 = 7 billes.',1],
+     ['Quel nombre est le plus grand ?',['18','21','19'],1,'21 est plus grand que 18 et 19.',1],
+     ['Un carré possède…',['3 côtés','4 côtés','5 côtés'],1,'Un carré possède 4 côtés de même longueur.',2]
+    ],
+    fr:[
+     ['Quel mot commence par le son « m » ?',['moto','vélo','sac'],0,'Moto commence par le son m.',0],
+     ['Dans « Le lapin saute », qui saute ?',['Le lapin','Le jardin','La carotte'],0,'Le lapin est le personnage qui saute.',0],
+     ['Quel mot désigne un animal ?',['courir','renard','joli'],1,'Renard est le nom d’un animal.',1],
+     ['Quelle phrase se termine correctement ?',['Le soleil brille.','Le soleil brille','le soleil brille'],0,'Une phrase commence par une majuscule et se termine ici par un point.',2],
+     ['Quel mot complète « une … rouge » ?',['pomme','manger','vite'],0,'Pomme est un nom qui convient après « une ».',2]
+    ],
+    sciences:[
+     ['Quel animal vit dans l’eau ?',['Un poisson','Un cheval','Une poule'],0,'Le poisson vit dans l’eau.',0],
+     ['De quoi une plante a-t-elle besoin pour pousser ?',['D’eau et de lumière','De bonbons','De jouets'],0,'L’eau et la lumière sont nécessaires à la croissance d’une plante.',0],
+     ['Quel objet permet de se protéger de la pluie ?',['Un parapluie','Une assiette','Un cahier'],0,'Le parapluie protège de la pluie.',1],
+     ['Que devient l’eau placée au congélateur ?',['De la glace','Du sable','De la terre'],0,'L’eau devient solide : c’est de la glace.',1],
+     ['Quel sens permet d’entendre une cloche ?',['La vue','L’ouïe','Le goût'],1,'L’ouïe permet d’entendre les sons.',2]
+    ],
+    hg:[
+     ['Quel jour vient après mardi ?',['Lundi','Mercredi','Vendredi'],1,'Mercredi vient après mardi.',0],
+     ['Combien y a-t-il de jours dans une semaine ?',['5','7','10'],1,'Une semaine compte 7 jours.',0],
+     ['Quel moyen permet de représenter un lieu vu de dessus ?',['Un plan','Une chanson','Un calendrier'],0,'Un plan représente un espace vu de dessus.',1],
+     ['Où trouve-t-on généralement des champs ?',['À la campagne','Dans une piscine','Dans une gare'],0,'Les champs sont caractéristiques des espaces ruraux.',1],
+     ['Quel objet aide à trouver les directions ?',['Une boussole','Une gomme','Un verre'],0,'La boussole indique les directions.',2]
+    ],
+    anglais:[
+     ['Que signifie « cat » ?',['Chien','Chat','Oiseau'],1,'Cat signifie chat.',0],
+     ['Comment dit-on « bonjour » en anglais ?',['Hello','Goodbye','Please'],0,'Hello signifie bonjour.',0],
+     ['Que signifie « blue » ?',['Bleu','Rouge','Jaune'],0,'Blue signifie bleu.',1],
+     ['Quel nombre signifie « two » ?',['1','2','3'],1,'Two signifie deux.',1],
+     ['Que signifie « thank you » ?',['Merci','Au revoir','S’il te plaît'],0,'Thank you signifie merci.',2]
+    ],
+    emc:[
+     ['Que faire si un camarade tombe ?',['L’aider et prévenir si besoin','Se moquer','Le pousser'],0,'On aide un camarade et on demande de l’aide si nécessaire.',0],
+     ['Comment attendre son tour ?',['En respectant la file','En passant devant tout le monde','En criant'],0,'Respecter la file permet à chacun d’attendre son tour.',0],
+     ['Que faire si l’on casse quelque chose ?',['Le cacher','Le dire à un adulte','Accuser un autre enfant'],1,'Dire la vérité permet de trouver une solution.',1],
+     ['Quel geste protège la nature ?',['Jeter un papier par terre','Trier les déchets','Casser une branche'],1,'Trier les déchets aide à préserver l’environnement.',1],
+     ['Comment parler à un camarade ?',['Avec respect','En l’insultant','En criant toujours'],0,'Parler avec respect aide à bien vivre ensemble.',2]
+    ]
+   },
+   CE1:{
+    maths:[
+     ['Calcule 347 + 126.',['463','473','483'],1,'347 + 126 = 473.',0],
+     ['Quel nombre correspond à 6 centaines, 2 dizaines et 4 unités ?',['624','642','264'],0,'6 centaines, 2 dizaines et 4 unités donnent 624.',0],
+     ['Calcule 7 × 5.',['30','35','40'],1,'7 groupes de 5 font 35.',1],
+     ['Une règle mesure 20 cm. Combien faut-il pour faire 1 m ?',['2 règles','5 règles','10 règles'],1,'1 m = 100 cm ; 100 ÷ 20 = 5 règles.',1],
+     ['Quelle heure est indiquée par la grande aiguille sur le 12 et la petite sur le 4 ?',['4 h','12 h','8 h'],0,'La grande aiguille sur 12 indique une heure juste : il est 4 h.',2]
+    ],
+    fr:[
+     ['Dans « Les enfants jouent », quel est le verbe ?',['enfants','jouent','les'],1,'Jouent indique l’action : c’est le verbe.',0],
+     ['Quel est le pluriel de « un journal » ?',['des journaux','des journals','des journal'],0,'Le pluriel de journal est journaux.',0],
+     ['Quel mot est un adjectif dans « une grande maison » ?',['une','grande','maison'],1,'Grande précise le nom maison : c’est un adjectif.',1],
+     ['Quelle phrase est au futur ?',['Demain, nous partirons.','Hier, nous sommes partis.','Aujourd’hui, nous partons.'],0,'Partirons est au futur.',1],
+     ['Quel signe termine une question ?',['.','?','!'],1,'Le point d’interrogation termine une question.',2]
+    ],
+    sciences:[
+     ['Quel organe permet principalement de voir ?',['Les yeux','Les oreilles','Le nez'],0,'Les yeux sont les organes de la vue.',0],
+     ['Quel état de l’eau correspond à la vapeur ?',['Solide','Liquide','Gazeux'],2,'La vapeur d’eau est à l’état gazeux.',0],
+     ['Quel matériau est généralement attiré par un aimant ?',['Le fer','Le bois','Le papier'],0,'Le fer est un métal attiré par un aimant.',1],
+     ['Pourquoi faut-il se laver les mains avant de manger ?',['Pour limiter les microbes','Pour les refroidir','Pour les colorer'],0,'Le lavage des mains aide à éliminer les microbes.',1],
+     ['Quel astre éclaire la Terre pendant la journée ?',['La Lune','Le Soleil','Mars'],1,'Le Soleil est l’étoile qui éclaire la Terre.',2]
+    ],
+    hg:[
+     ['Combien de saisons compte une année ?',['2','4','6'],1,'Une année compte quatre saisons.',0],
+     ['Sur une carte, que représente généralement le bleu ?',['L’eau','Les montagnes','Les routes'],0,'Le bleu représente souvent les mers, lacs et cours d’eau.',0],
+     ['Quel document permet de connaître les dates des événements ?',['Un calendrier','Une recette','Une règle'],0,'Le calendrier présente les jours et les dates.',1],
+     ['Quel paysage est surtout composé de bâtiments et de rues ?',['Un paysage urbain','Un paysage de montagne','Un paysage agricole'],0,'Un paysage urbain correspond à la ville.',1],
+     ['Quel monument peut aider à reconnaître une ville ?',['Un monument célèbre','Un nuage','Un arbre quelconque'],0,'Un monument remarquable peut être un repère dans une ville.',2]
+    ],
+    anglais:[
+     ['Que signifie « green » ?',['Vert','Noir','Blanc'],0,'Green signifie vert.',0],
+     ['Comment dit-on « un livre » ?',['A pen','A book','A bag'],1,'A book signifie un livre.',0],
+     ['Complète : « I am … » pour dire « J’ai huit ans ».',['eight','blue','school'],0,'On peut dire « I am eight » pour donner son âge.',1],
+     ['Que signifie « dog » ?',['Chat','Chien','Cheval'],1,'Dog signifie chien.',1],
+     ['Quel mot signifie « au revoir » ?',['Goodbye','Please','Thanks'],0,'Goodbye signifie au revoir.',2]
+    ],
+    emc:[
+     ['Quel comportement montre l’entraide ?',['Aider à ranger la classe','Cacher le matériel','Refuser toute aide'],0,'Aider à ranger est une action de coopération.',0],
+     ['Pourquoi existe-t-il des règles dans la classe ?',['Pour apprendre et vivre ensemble','Pour empêcher toute discussion','Pour favoriser les disputes'],0,'Les règles organisent la vie collective et protègent chacun.',0],
+     ['Que faire si un message reçu fait peur ?',['En parler à un adulte de confiance','Le partager à tout le monde','Répondre par une insulte'],0,'Un adulte de confiance peut aider à évaluer la situation.',1],
+     ['Quel droit permet à un enfant d’apprendre ?',['Le droit à l’éducation','Le droit de conduire','Le droit de voter à tout âge'],0,'Le droit à l’éducation permet à chaque enfant d’aller à l’école.',1],
+     ['Comment résoudre un conflit ?',['Écouter et chercher une solution','Frapper','Ne jamais parler'],0,'Le dialogue aide à comprendre le désaccord et à trouver une solution.',2]
+    ]
+   },
+   CE2:{
+    maths:[
+     ['Calcule 2 345 + 1 278.',['3 513','3 623','3 723'],1,'2 345 + 1 278 = 3 623.',0],
+     ['Calcule 9 × 7.',['56','63','72'],1,'9 × 7 = 63.',0],
+     ['Quelle fraction représente 3 parts sur 8 parts égales ?',['3/8','8/3','3/5'],0,'Trois parts sur huit se notent 3/8.',1],
+     ['Un carré a un côté de 6 cm. Quel est son périmètre ?',['12 cm','24 cm','36 cm'],1,'Le périmètre vaut 4 × 6 = 24 cm.',1],
+     ['Une boîte contient 4 rangées de 8 crayons. Combien y a-t-il de crayons ?',['24','32','36'],1,'4 × 8 = 32 crayons.',2]
+    ],
+    fr:[
+     ['Dans « Demain, les élèves visiteront le musée », quel est le temps du verbe ?',['Présent','Passé','Futur'],2,'Visiteront est au futur.',0],
+     ['Quel est le sujet dans « Le petit chien aboie » ?',['Le petit chien','aboie','petit'],0,'Le petit chien réalise l’action : c’est le sujet.',0],
+     ['Quel est le féminin de « heureux » ?',['heureuse','heureuxse','heureuxe'],0,'Le féminin de heureux est heureuse.',1],
+     ['Quel mot est un adverbe ?',['lentement','lent','lenteur'],0,'Lentement précise la manière dont se déroule l’action.',1],
+     ['Quelle phrase contient un complément de lieu ?',['Nous jouons dans le jardin.','Nous jouons souvent.','Nous jouons demain.'],0,'Dans le jardin indique le lieu.',2]
+    ],
+    sciences:[
+     ['Quel trajet suit l’air lorsqu’on inspire ?',['Il entre par le nez ou la bouche puis rejoint les poumons','Il va directement dans l’estomac','Il entre par les oreilles'],0,'L’air inspiré passe par les voies respiratoires jusqu’aux poumons.',0],
+     ['Quel phénomène transforme l’eau liquide en vapeur ?',['La fusion','L’évaporation','La solidification'],1,'L’évaporation fait passer l’eau liquide à l’état gazeux.',0],
+     ['Quel animal est un mammifère ?',['La baleine','La truite','La grenouille'],0,'La baleine est un mammifère : elle allaite son petit.',1],
+     ['Quel mélange peut-on séparer avec un filtre ?',['De l’eau et du sable','Du sucre dissous dans l’eau','De l’eau et du sel dissous'],0,'Le filtre retient le sable, qui ne se dissout pas dans l’eau.',1],
+     ['Pourquoi voit-on une ombre ?',['Un objet bloque une partie de la lumière','L’objet produit du froid','Le sol devient transparent'],0,'Une ombre apparaît lorsqu’un objet opaque bloque la lumière.',2]
+    ],
+    hg:[
+     ['Combien d’années y a-t-il dans un millénaire ?',['100','500','1 000'],2,'Un millénaire compte 1 000 années.',0],
+     ['Quel outil permet de comparer la distance sur une carte à la distance réelle ?',['L’échelle','La légende','Le titre'],0,'L’échelle indique le rapport entre les distances.',0],
+     ['Quel est le rôle d’une mairie ?',['Gérer des services de la commune','Diriger tous les pays','Prévoir les séismes'],0,'La mairie participe à l’administration de la commune.',1],
+     ['Quel moyen de transport circule sur des rails ?',['Le train','Le vélo','Le bateau'],0,'Le train circule sur des rails.',1],
+     ['Pourquoi les habitants construisent-ils près des cours d’eau depuis longtemps ?',['Pour disposer d’eau et faciliter certains échanges','Pour éviter toute activité','Parce que l’eau ne se déplace jamais'],0,'Les cours d’eau fournissent une ressource et peuvent faciliter les déplacements et échanges.',2]
+    ],
+    anglais:[
+     ['Que signifie « yesterday » ?',['Demain','Hier','Aujourd’hui'],1,'Yesterday signifie hier.',0],
+     ['Choisis la bonne phrase : « Elle aime la musique. »',['She like music.','She likes music.','She liking music.'],1,'Avec she au présent simple, on écrit likes.',0],
+     ['Que signifie « between » ?',['Entre','Derrière','Au-dessus'],0,'Between signifie entre.',1],
+     ['Comment dire « J’aime les pommes » ?',['I like apples.','I am apples.','I likes apple.'],0,'I like apples signifie j’aime les pommes.',1],
+     ['Quel mot signifie « toujours » ?',['Never','Always','Sometimes'],1,'Always signifie toujours.',2]
+    ],
+    emc:[
+     ['Que signifie respecter la vie privée ?',['Ne pas diffuser les informations personnelles d’autrui','Lire les messages des autres sans accord','Publier les photos de chacun sans demander'],0,'La vie privée suppose de respecter les informations et les choix de chacun.',0],
+     ['Quel comportement est une discrimination ?',['Refuser une personne à cause de son handicap','Partager un jeu','Écouter une idée différente'],0,'Écarter une personne en raison de son handicap est une discrimination.',0],
+     ['Pourquoi vérifier une information avant de la partager ?',['Pour éviter de diffuser une fausse information','Pour faire croire tout ce qu’on lit','Pour supprimer les sources'],0,'Vérifier permet de limiter la diffusion d’informations fausses.',1],
+     ['Quel geste contribue à la sécurité routière ?',['Attacher sa ceinture en voiture','Jouer sur la chaussée','Traverser sans regarder'],0,'La ceinture protège les occupants en cas de freinage ou de choc.',1],
+     ['Comment participer à une décision collective ?',['Écouter les propositions et respecter la règle commune','Imposer son choix par des cris','Empêcher les autres de parler'],0,'Une décision collective demande écoute et respect des règles.',2]
+    ]
+   },
+   CM1:{
+    maths:[
+     ['Dans 45 728, quelle est la valeur du chiffre 5 ?',['5 unités','500','5 000'],2,'Le chiffre 5 est au rang des milliers : il vaut 5 000.',0],
+     ['Calcule 3 608 + 2 795.',['6 303','6 403','6 493'],1,'3 608 + 2 795 = 6 403.',0],
+     ['Calcule 84 ÷ 7.',['10','12','14'],1,'84 ÷ 7 = 12 car 7 × 12 = 84.',1],
+     ['Un rectangle mesure 8 cm de longueur et 5 cm de largeur. Quel est son périmètre ?',['13 cm','26 cm','40 cm'],1,'P = 2 × (8 + 5) = 26 cm.',1],
+     ['Une recette utilise 250 g de farine pour 4 personnes. Quelle quantité faut-il pour 8 personnes ?',['500 g','750 g','1 000 g'],0,'On double les quantités : 250 g × 2 = 500 g.',2]
+    ],
+    fr:[
+     ['Dans « Les grandes fenêtres éclairent la salle », quel est le groupe sujet ?',['Les grandes fenêtres','éclairent la salle','la salle'],0,'Les grandes fenêtres est le groupe qui fait l’action.',0],
+     ['Quel est l’infinitif du verbe « nous choisissons » ?',['choisir','choisissons','choisi'],0,'Choisissons est une forme conjuguée du verbe choisir.',0],
+     ['Quelle phrase est au passé composé ?',['Elle terminera son dessin.','Elle a terminé son dessin.','Elle termine son dessin.'],1,'A terminé est au passé composé.',1],
+     ['Quel mot est un déterminant dans « ces vieux arbres » ?',['vieux','arbres','ces'],2,'Ces accompagne le nom arbres : c’est un déterminant.',1],
+     ['Quel connecteur indique une cause ?',['Parce que','Puis','Enfin'],0,'Parce que introduit une explication ou une cause.',2]
+    ],
+    sciences:[
+     ['Quel organe fait circuler le sang dans le corps ?',['Le cœur','L’estomac','Les reins'],0,'Le cœur propulse le sang dans les vaisseaux sanguins.',0],
+     ['Quel changement d’état transforme la glace en eau liquide ?',['La fusion','La solidification','La condensation'],0,'La fusion est le passage de l’état solide à l’état liquide.',0],
+     ['Quel circuit électrique permet à une lampe de s’allumer ?',['Un circuit fermé avec une pile et une lampe','Un circuit ouvert','Un fil seul sans générateur'],0,'Le courant circule dans un circuit fermé alimenté par une pile.',1],
+     ['Quelle source d’énergie est renouvelable ?',['Le vent','Le charbon','Le pétrole'],0,'Le vent est une source d’énergie renouvelable.',1],
+     ['Pourquoi les ombres changent-elles au cours de la journée ?',['La position apparente du Soleil change','Les objets changent de taille','La Terre cesse de tourner'],0,'La direction de la lumière reçue change avec la position apparente du Soleil.',2]
+    ],
+    hg:[
+     ['Quel document présente les événements dans l’ordre des dates ?',['Une frise chronologique','Une légende','Un plan de ville'],0,'Une frise chronologique ordonne les événements dans le temps.',0],
+     ['À quoi sert la légende d’une carte ?',['À expliquer les figurés et les couleurs','À donner la météo','À calculer l’âge des habitants'],0,'La légende donne le sens des symboles utilisés sur la carte.',0],
+     ['Quelle collectivité administre une commune ?',['La mairie et le conseil municipal','Le Parlement européen seul','Le conseil d’une autre commune'],0,'La commune est administrée par un maire et un conseil municipal.',1],
+     ['Quel paysage est caractérisé par une forte densité de bâtiments et de voies de transport ?',['Un paysage urbain','Un paysage agricole','Un paysage forestier'],0,'Le paysage urbain rassemble bâtiments, rues et équipements.',1],
+     ['Pourquoi les littoraux accueillent-ils souvent des ports et des activités ?',['Ils facilitent les échanges maritimes et certaines activités','Ils sont toujours dépourvus d’habitants','Ils empêchent les déplacements'],0,'Les littoraux sont des interfaces favorables aux échanges et à certaines activités.',2]
+    ],
+    anglais:[
+     ['Choisis la traduction de « She is reading ».',['Elle lit.','Elle a lu hier.','Elle lira demain.'],0,'She is reading décrit une action en cours : elle lit.',0],
+     ['Complète : « He … to school every day. »',['go','goes','going'],1,'Avec he au présent simple, le verbe go devient goes.',0],
+     ['Que signifie « next to » ?',['À côté de','En face de','Loin de'],0,'Next to signifie à côté de.',1],
+     ['Quelle question demande l’heure ?',['What time is it?','How old are you?','Where do you live?'],0,'What time is it? signifie quelle heure est-il ?',1],
+     ['Quel est le prétérit de « play » ?',['played','plays','playing'],0,'Le prétérit régulier de play est played.',2]
+    ],
+    emc:[
+     ['Que signifie être citoyen dans une commune ?',['Participer à la vie collective et respecter les règles communes','Décider seul pour tous les habitants','Ne respecter aucune règle'],0,'La citoyenneté implique des droits, des devoirs et une participation à la vie collective.',0],
+     ['Quel réflexe adopter face à une information surprenante en ligne ?',['Vérifier la source et recouper l’information','La partager immédiatement','Se fier uniquement au titre'],0,'La vérification de la source et le recoupement permettent d’évaluer la fiabilité.',0],
+     ['Quel exemple illustre l’égalité ?',['Les mêmes droits fondamentaux pour toutes et tous','Des droits différents selon les apparences','L’exclusion d’un camarade'],0,'L’égalité garantit les mêmes droits fondamentaux à chacun.',1],
+     ['Pourquoi faut-il demander l’accord avant de publier la photo d’un camarade ?',['Pour respecter son droit à l’image et sa vie privée','Pour augmenter le nombre de vues','Parce que toutes les photos sont publiques'],0,'La diffusion d’une image doit respecter la personne et son accord.',1],
+     ['Quelle attitude favorise un débat respectueux ?',['Écouter les arguments et répondre sans insulter','Interrompre chaque personne','Se moquer des avis différents'],0,'Un débat respectueux repose sur l’écoute et l’argumentation.',2]
+    ]
+   }
+  };
+  // Les questions supplémentaires sont appliquées après les banques prioritaires du primaire.
   Object.keys(qb).forEach(function(niveau){
     primaire[niveau].forEach(function(subject){
       var rows=qb[niveau][subject.id]; if(!rows)return;
@@ -5332,9 +5517,11 @@ body:has(.lesson-book[open]) .lesson-index,
     }
     return startTOriginal.apply(this,arguments);
   };
-  // CP-CE2 : 5 questions par quiz au maximum, sans pression de vitesse.
+  // CP-CM1 : jusqu’à 10 questions par quiz, sans pression de vitesse.
   var quizOriginal=quiz;
-  quiz=function(i){var old=QN;if(['CP','CE1','CE2'].indexOf(String(profilEleve&&profilEleve.classe))>=0)QN=5;try{return quizOriginal(i);}finally{QN=old;}};
+  quiz=function(i){var old=QN;if(['CP','CE1','CE2','CM1'].indexOf(String(profilEleve&&profilEleve.classe))>=0)QN=10;try{return quizOriginal(i);}finally{QN=old;}};
+  // Exposer les banques primaires pour les scripts d'enrichissement exécutés après ce catalogue.
+  window.primaire=primaire;
 })();
 
   // Ajoute les niveaux spéciaux au profil, tout en conservant les niveaux scolaires classiques.
@@ -5664,11 +5851,11 @@ body:has(.lesson-book[open]) .lesson-index,
      if(item.subject&&/_metier$/.test(String(item.subject.id||''))&&situationsMetiers[specialite]&&situationsMetiers[specialite][item.index]){var sp=situationsMetiers[specialite][item.index],attente=attenteNiveauPro(niveau),prefix=/CAP 1re année/.test(niveau)?'Pour commencer, ': /CAP 2e année/.test(niveau)?'Pour réaliser la tâche, ': /Seconde/.test(niveau)?'Dans cette situation, ': /Première/.test(niveau)?'Face à cette difficulté, ':'Pour optimiser le résultat, ';var question=prefix+sp[3],opts=[sp[4],sp[5],sp[6]],bonne=(item.index+Math.max(0,['CAP 1re année','CAP 2e année','Seconde','Première','Terminale'].findIndex(function(x){return niveau.indexOf(x)>=0;})))%3,correct=opts.shift();opts.splice(bonne,0,correct);var q=[question,opts,bonne,'La démarche attendue consiste à '+sp[1].charAt(0).toLowerCase()+sp[1].slice(1)];q._lessonIndex=item.index;q._source='atelier-metier-v5892';item.subject.q[item.index]=q;item.subject.x[item.index]=[question,sp[4]+' '+sp[1]+' '+sp[2]];}}
    });
  }
- // Les questions CP/CE1/CE2 restent adaptées : 5 maximum, sans compte à rebours.
+ // Les quiz CP à CM1 disposent de banques enrichies ; CP à CE2 restent sans compte à rebours.
  var startTOriginalV5874=startT;
  startT=function(q){if(['CP','CE1','CE2'].indexOf(String(profilEleve&&profilEleve.classe))>=0){stopT();var tm=document.getElementById('tm'),tb=document.getElementById('tb');if(tm)tm.textContent='À ton rythme';if(tb)tb.style.width='100%';return;}return startTOriginalV5874(q);};
  var quizOriginalV5874=window.quiz;
- if(typeof quizOriginalV5874==='function')window.quiz=function(i){var old=QN;if(['CP','CE1','CE2'].indexOf(String(profilEleve&&profilEleve.classe))>=0)QN=5;try{return quizOriginalV5874(i);}finally{QN=old;}};
+ if(typeof quizOriginalV5874==='function')window.quiz=function(i){var old=QN;if(['CP','CE1','CE2','CM1'].indexOf(String(profilEleve&&profilEleve.classe))>=0)QN=10;try{return quizOriginalV5874(i);}finally{QN=old;}};
  // Sécurise la clé de score même si une autre fonction de rendu consulte directement le meilleur score.
  window.cleScoreMiniProf=cleScoreMiniProf;
  /* v58.94 — leçons techniques différenciées pour les séries technologiques et familles professionnelles. */
@@ -7192,9 +7379,38 @@ body:has(.lesson-book[open]) .lesson-index,
 })();
 </script>
 
+
+
+
+
+<script id="v59-80-correction-export-banque-primaire">
+(function(){
+ 'use strict';
+ var niveaux=['CP','CE1','CE2','CM1'];
+ if(!window.primaire||!window.ajoutsQuizPrimaire)return;
+ niveaux.forEach(function(niveau){
+  var sujets=window.primaire[niveau]||[];
+  var ajouts=window.ajoutsQuizPrimaire[niveau]||{};
+  sujets.forEach(function(subject){
+   var id=String(subject.id||'').replace(new RegExp('^prim_'+niveau+'_'),'');
+   var rows=ajouts[id];
+   if(!rows||!rows.length)return;
+   subject.q=(subject.q||[]).filter(function(q){return q&&q._type!=='ouverte'&&Array.isArray(q[1])&&q[1].length>=2;});
+   rows.forEach(function(r,index){
+    var q=[r[0],r[1].slice(),r[2],r[3]];
+    q._lessonIndex=Number.isInteger(r[4])?r[4]:Math.min(index,Math.max(0,(subject.f||[]).length-1));
+    if(q._lessonIndex<0||q._lessonIndex>=(subject.f||[]).length)q._lessonIndex=-1;
+    q._type='qcm';q._source='quiz-enrichi-cp-cm1-v5980';
+    subject.q.push(q);
+   });
+  });
+ });
+})();
+</script>
+
 </body>
 </html>
-<!-- v58.24 : pagination horizontale à l’intérieur des leçons, contenu pédagogique conservé. -->
+<!-- v59.80 : export explicite des banques primaires et application unique des QCM complémentaires. -->
 <!-- v58.25 : pages intérieures à hauteur constante ; coupures avant les titres et blocs autonomes. -->
 <!-- Audit illustrations étape 18 : déclencheurs eau/CO2 et états de matière resserrés ; légende squelette corrigée. -->
 <!-- Audit étape 18 complément : distinguer vitesse mécanique et vitesse/propagation du son. -->

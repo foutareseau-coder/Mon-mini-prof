@@ -4168,14 +4168,53 @@ function ask(){
   champ.required=true;champ.setAttribute('aria-required','true');
   champ.addEventListener('input',actualiserBoutonReponse);
   actualiserBoutonReponse();
-  bouton.onclick=function(){
+  bouton.onclick=async function(){
    var saisie=champ.value.trim();
    if(!saisie){champ.focus();actualiserBoutonReponse();return;}
-   q._reponseEleve=saisie;champ.readOnly=true;
-   document.getElementById('correctionOuverte').innerHTML='<div class="exp"><b>Ta réponse</b><p>'+echapperHTMLMini(saisie)+'</p></div><div class="exp"><b>Correction proposée</b><p>'+echapperHTMLMini(q[1][0])+'</p></div><p class="sub">Compare les deux réponses et vérifie que les idées essentielles sont présentes.</p>';
-   bouton.style.display='none';
-   document.getElementById('o').innerHTML='<button class="opt" data-r="1" id="reponseReussie">Ma réponse contient les éléments essentiels</button><button class="opt" data-r="0">Je dois encore la retravailler</button>';
-   Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){pick(b,q)}});
+   q._reponseEleve=saisie;
+   var zoneCorrection=document.getElementById('correctionOuverte');
+   var zoneOptions=document.getElementById('o');
+   bouton.disabled=true;bouton.textContent='⏳ Mini-Prof vérifie le sens de ta réponse…';
+   champ.readOnly=true;
+   zoneCorrection.innerHTML='<div class="exp"><b>Ta réponse</b><p>'+echapperHTMLMini(saisie)+'</p></div><p class="sub" aria-live="polite">Mini-Prof compare les idées exprimées avec les éléments attendus. Les mots exacts ne sont pas obligatoires.</p>';
+   zoneOptions.innerHTML='';
+   var unitesRequises=unitesAttenduesDansReponseMiniProf(q[1]&&q[1][0]);
+   if(unitesRequises.length&&!reponseContientUniteAttendueMiniProf(saisie,unitesRequises)){
+    champ.readOnly=false;bouton.disabled=false;bouton.textContent='Valider ma réponse';
+    zoneCorrection.innerHTML+='<p class="sub" role="alert" style="color:var(--ko);font-weight:700">⚠️ Une unité de mesure attendue manque dans ta réponse. Le nombre seul ne suffit pas : ajoute une unité adaptée, puis valide à nouveau.</p>';
+    champ.focus();return;
+   }
+   var niveau=profilEleve&&profilEleve.classe?profilEleve.classe:'niveau non précisé';
+   var matiere=S[si]&&S[si].n?S[si].n:'matière non précisée';
+   var prompt=[
+    'Tu es Mini-Prof, correcteur scolaire bienveillant et rigoureux. Tu dois déterminer si la réponse de l’élève est juste sur le fond, pas si elle reproduit les mêmes mots que le corrigé.',
+    'NIVEAU : '+niveau,
+    'MATIÈRE : '+matiere,
+    'QUESTION : '+String(q[0]||''),
+    'RÉPONSE ATTENDUE / ÉLÉMENTS DE RÉFÉRENCE : '+String(q[1]&&q[1][0]||''),
+    'RÉPONSE DE L’ÉLÈVE : '+saisie,
+    'RÈGLES DE CORRECTION : accepte les synonymes, reformulations, exemples pertinents et formulations personnelles dès lors que le sens est correct. Ne demande jamais une correspondance mot à mot. Évalue les idées réellement exprimées, leur exactitude et leur adéquation à la question. Une réponse partiellement juste ne doit pas être déclarée entièrement juste : indique ce qui manque. N’invente pas d’éléments que l’élève n’a pas exprimés. Pour une question demandant plusieurs éléments, vérifie chacun d’eux. Si la réponse est vague, hors sujet ou contradictoire, indique-le. Une faute mineure d’orthographe ne rend pas une idée juste fausse.',
+    'DÉCISION : correct=true uniquement si la réponse répond correctement à la consigne et contient les éléments essentiels attendus ; sinon correct=false.',
+    'Réponds uniquement avec un objet JSON valide, sans Markdown ni texte autour, sous cette forme exacte : {"correct":true,"feedback":"Explication courte et pédagogique"} ou {"correct":false,"feedback":"Explique précisément ce qui est juste et ce qui manque ou doit être corrigé"}. La valeur correct doit être un booléen.'
+   ].join('\n');
+   try{
+    var res=await fetch('https://mon-mini-prof-api.dieriwolo2.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt,niveau:niveau,history:[]})});
+    var data=await res.json();
+    if(!res.ok)throw new Error(data.error||data.message||'Le service de correction est indisponible.');
+    var retour=String(data.reply||data.answer||'').trim();
+    var jsonMatch=retour.match(/\{[\s\S]*\}/);
+    if(!jsonMatch)throw new Error('La correction reçue est inexploitable.');
+    var evaluation=JSON.parse(jsonMatch[0]);
+    if(typeof evaluation.correct!=='boolean'||typeof evaluation.feedback!=='string'||!evaluation.feedback.trim())throw new Error('La décision de correction est incomplète.');
+    zoneCorrection.innerHTML='<div class="exp"><b>Ta réponse</b><p>'+echapperHTMLMini(saisie)+'</p></div><div class="exp"><b>Correction de Mini-Prof</b><p>'+echapperHTMLMini(evaluation.feedback)+'</p></div><div class="exp"><b>Réponse de référence</b><p>'+echapperHTMLMini(q[1][0])+'</p></div>';
+    bouton.style.display='none';
+    zoneOptions.innerHTML='<button class="opt" data-r="'+(evaluation.correct?'1':'0')+'" id="resultatCorrectionIA">'+(evaluation.correct?'Réponse reconnue comme juste':'Réponse à améliorer')+'</button>';
+    var resultat=document.getElementById('resultatCorrectionIA');
+    pick(resultat,q);
+   }catch(err){
+    champ.readOnly=false;bouton.disabled=false;bouton.textContent='🔁 Réessayer la vérification';
+    zoneCorrection.innerHTML+='<p class="sub" role="alert" style="color:var(--ko)">⚠️ Mini-Prof n’a pas pu vérifier ta réponse : '+echapperHTMLMini(err.message)+'. Ta réponse n’est pas déclarée fausse. Réessaie lorsque le service sera disponible.</p>';
+   }
   };
  }else{
   Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){pick(b,q)}});startT(q);
@@ -4204,7 +4243,7 @@ function pick(b,q){
  if(good)sc++;else erreursQuiz.push({questionOrder:qi+1,question:q[0],lessonIndex:trouverLeconPourQuestion(S[si],q,Q[qi].sourceIndex)});
  Array.prototype.forEach.call(all,function(x){x.disabled=true;if(x.dataset.r==="1")x.classList.add("ok")});
  if(!good&&b)b.classList.add("ko");
- var last=qi===Q.length-1,libelle=q._type==='ouverte'?(good?'Auto-évaluation positive.':'Notion à retravailler.'):(good?'Bravo !':b?'Pas tout à fait.':'Temps écoulé !');
+ var last=qi===Q.length-1,libelle=q._type==='ouverte'?(good?'Réponse validée par Mini-Prof.':'Réponse à améliorer.'):(good?'Bravo !':b?'Pas tout à fait.':'Temps écoulé !');
  document.getElementById("fb").innerHTML='<div class="exp"><b>'+libelle+'</b> '+echapperHTMLMini(q[3])+'</div><button class="go" id="nx">'+(last?'Voir mon bilan':'Question suivante')+'</button>';
  document.getElementById("nx").focus();
  document.getElementById("nx").onclick=function(){if(last)end();else{qi++;ask()}}}

@@ -1299,6 +1299,40 @@ main{scroll-margin-top:12px}
 }
 #app .lesson-inner-slide :is(pre,code) {overflow-wrap: anywhere !important;}
 </style>
+
+<style id="v60-00-identite-navigation-bas-visible">
+/* v60.00 — barre principale plus affirmée, cohérente avec l'identité Mon Mini-Prof. */
+#miniProfBottomNav{
+ background:linear-gradient(110deg,#365675 0%,#477888 55%,#57908f 100%)!important;
+ border:1px solid rgba(255,255,255,.22)!important;
+ border-top:3px solid #e8d39b!important;
+ box-shadow:0 -7px 24px rgba(42,65,82,.18)!important;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+#miniProfBottomNav .nav-inner{gap:7px!important}
+#miniProfBottomNav button{
+ color:#f3f7ff!important;background:transparent!important;
+ border:1px solid transparent!important;border-radius:13px!important;
+ min-height:58px!important;padding:7px 4px!important;
+ font-weight:750!important;font-size:12px!important;
+ transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+#miniProfBottomNav button .nav-ico{font-size:22px!important;color:#fff!important}
+#miniProfBottomNav button.active{
+ background:#e8d39b!important;color:#344d63!important;
+ border-color:#f4e5bd!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.2),inset 0 0 0 1px rgba(255,255,255,.35)!important;
+}
+#miniProfBottomNav button.active .nav-ico{color:#344d63!important}
+#miniProfBottomNav button:focus-visible{outline:3px solid #fff!important;outline-offset:3px}
+#miniProfBottomNav button:active{transform:scale(.97)}
+@media(max-width:520px){
+ #miniProfBottomNav{padding-top:7px!important;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))!important}
+ #miniProfBottomNav .nav-inner{gap:3px!important}
+ #miniProfBottomNav button{font-size:10px!important;min-height:54px!important;padding:6px 2px!important}
+ #miniProfBottomNav button .nav-ico{font-size:21px!important}
+}
+</style>
 </head>
 <body>
 <div aria-label="Accueil de Mon Mini-Prof" id="cover" role="main">
@@ -4314,8 +4348,8 @@ function startMiniProf(){
   var nav=document.createElement('nav');nav.id='miniProfBottomNav';nav.setAttribute('aria-label','Navigation principale');
   nav.innerHTML='<div class="nav-inner">'+
    '<button type="button" data-dest="home" aria-label="Accueil"><span class="nav-ico">⌂</span><span>Accueil</span></button>'+ 
-   '<button type="button" data-dest="subjects" aria-label="Matières"><span class="nav-ico">▤</span><span>Matières</span></button>'+ 
-   '<button type="button" data-dest="assistant" aria-label="Assistant IA Mini-Prof"><span class="nav-ico">✦</span><span>Assistant IA Mini-Prof</span></button>'+ 
+   '<button type="button" data-dest="subjects" aria-label="Matières"><span class="nav-ico">▤</span><span>Matière</span></button>'+ 
+   '<button type="button" data-dest="assistant" aria-label="Assistant IA Mini-Prof"><span class="nav-ico">✦</span><span>Assistant IA</span></button>'+ 
    '<button type="button" data-dest="profile" aria-label="Mon profil"><span class="nav-ico">☺</span><span>Profil</span></button>'+ 
    '</div>';
   document.body.appendChild(nav);

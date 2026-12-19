@@ -4078,18 +4078,9 @@ function quiz(i){
  // Chaque tentative pioche un lot aléatoire sans répétition jusqu'à épuisement de la banque.
  if(!remaining.length){used=[];remaining=all.slice()}
  var pool=shuf(remaining),ordered=pool.slice(0,Math.min(QN,pool.length));
- // Si la fin d'un cycle contient moins de questions que le format prévu, compléter
- // avec des questions déjà vues, sans doublon dans cette tentative. Les questions
- // encore inédites sont toujours prioritaires.
- if(ordered.length<QN){
-  var last=quizLast[quizKey]||[];
-  var complement=shuf(used.filter(function(k){return ordered.indexOf(k)<0;}));
-  if(complement.length&&last.length){
-   var sansDernierLot=complement.filter(function(k){return last.indexOf(k)<0;});
-   if(sansDernierLot.length)complement=sansDernierLot.concat(complement.filter(function(k){return sansDernierLot.indexOf(k)<0;}));
-  }
-  ordered=ordered.concat(complement.slice(0,Math.min(QN-ordered.length,complement.length)));
- }
+ // Fin de cycle : ne jamais compléter avec des questions déjà vues.
+ // Une tentative peut donc contenir moins de questions que QN si la banque
+ // de cette leçon est presque épuisée. Le cycle repart au prochain lancement.
  ordered=shuf(ordered);
  var last=quizLast[quizKey]||[];
  // Évite de reproduire exactement le lot précédent quand la banque contient une alternative.
@@ -5727,7 +5718,7 @@ body:has(.lesson-book[open]) .lesson-index,
   };
   // CP-CM1 : jusqu’à 10 questions par quiz, sans pression de vitesse.
   var quizOriginal=quiz;
-  quiz=function(i){var old=QN;if(['CP','CE1','CE2','CM1'].indexOf(String(profilEleve&&profilEleve.classe))>=0)QN=10;try{return quizOriginal(i);}finally{QN=old;}};
+  quiz=function(i){var old=QN;if(['CP','CE1','CE2','CM1'].indexOf(String(profilEleve&&profilEleve.classe))>=0)QN=6;try{return quizOriginal(i);}finally{QN=old;}};
   // Exposer les banques primaires pour les scripts d'enrichissement exécutés après ce catalogue.
   window.primaire=primaire;
 })();
@@ -5790,7 +5781,89 @@ body:has(.lesson-book[open]) .lesson-index,
    anglais:[['Hello veut dire…',['Bonjour','Merci','Au revoir'],0,'Hello veut dire bonjour.',0],['Blue veut dire…',['Rouge','Bleu','Vert'],1,'Blue veut dire bleu.',0],['One veut dire…',['Un','Deux','Trois'],0,'One veut dire un.',1],['Cat veut dire…',['Chien','Chat','Lapin'],1,'Cat veut dire chat.',1],['Goodbye veut dire…',['Bonjour','Merci','Au revoir'],2,'Goodbye veut dire au revoir.',2]],
    emc:[['Que faire quand on parle ?',['Écouter','Crier','Pousser'],0,'On écoute les autres.',0],['Où traverser ?',['Passage piéton','Entre les voitures','N’importe où'],0,'On traverse au passage piéton.',0],['Un ami est seul. Que faire ?',['L’inviter','Se moquer','Partir'],0,'On peut l’inviter à jouer.',1],['Qui peut aider ?',['Un adulte','Personne','Un inconnu au hasard'],0,'Un adulte de confiance peut aider.',1],['Que faire si on est perdu ?',['Demander de l’aide','Se cacher','Courir'],0,'Il faut demander de l’aide.',2]]
   };
-  primaire.CP.forEach(function(subject){var baseId=String(subject.id).replace(/^prim_CP_/,'');var rows=quizCPCompact[baseId];if(!rows)return;subject.q=rows.map(function(r){var q=[r[0],r[1],r[2],r[3]];q._lessonIndex=r[4];q._source='quiz-cp-ultra-simple';return q;});});
+  primaire.CP.forEach(function(subject){var baseId=String(subject.id).replace(/^prim_CP_/,''),rows=quizCPCompact[baseId];if(!rows)return;subject.q=rows.map(function(r){var q=[r[0],r[1],r[2],r[3]];q._lessonIndex=r[4];q._source='quiz-cp-ultra-simple';return q;});});
+  // v60.05 — Banque CP mathématiques réellement enrichie : 30 QCM distincts par leçon.
+  // Les questions restent courtes, concrètes et dans les attendus du CP.
+  (function(){
+    var m=primaire.CP.find(function(s){return String(s.id).replace(/^prim_CP_/,'')==='maths';});
+    if(!m)return;
+    function qcm(prompt,good,bad1,bad2,feedback,lesson){
+      var opts=[String(good),String(bad1),String(bad2)];
+      // Mélange des propositions en conservant l'index de la bonne réponse.
+      var tagged=opts.map(function(v,i){return {v:v,ok:i===0};});
+      for(var j=tagged.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),tmp=tagged[j];tagged[j]=tagged[k];tagged[k]=tmp;}
+      var item=[prompt,tagged.map(function(x){return x.v;}),tagged.findIndex(function(x){return x.ok;}),feedback];
+      item._lessonIndex=lesson;item._source='banque-cp-maths-v605';return item;
+    }
+    var bank=[];
+    function add(prompt,good,bad1,bad2,feedback,lesson){bank.push(qcm(prompt,good,bad1,bad2,feedback,lesson));}
+    // Leçon 1 : compter, lire, écrire et décomposer les nombres jusqu'à 100.
+    [
+      ['Dans 34, combien y a-t-il de dizaines ?','3','4','34','34 contient 3 dizaines et 4 unités.'],
+      ['Dans 52, quel chiffre indique les unités ?','2','5','7','Le chiffre des unités est celui placé à droite : 2.'],
+      ['Quel nombre correspond à 6 dizaines et 3 unités ?','63','36','603','6 dizaines font 60 ; avec 3 unités, cela donne 63.'],
+      ['Quel nombre vient juste après 48 ?','49','47','50','Après 48 vient 49.'],
+      ['Quel nombre vient juste avant 70 ?','69','71','60','Avant 70 vient 69.'],
+      ['Quel est le plus grand nombre ?','81','18','78','81 est le plus grand : il a 8 dizaines.'],
+      ['Quel est le plus petit nombre ?','26','62','29','26 est plus petit que 62 et 29.'],
+      ['Quelle écriture correspond à 4 dizaines et 8 unités ?','48','84','408','4 dizaines et 8 unités donnent 48.'],
+      ['Combien font 10 unités ?','1 dizaine','1 centaine','10 dizaines','Dix unités forment une dizaine.'],
+      ['Quel nombre est composé de 7 dizaines ?','70','17','77','7 dizaines correspondent à 70.'],
+      ['Entre 39 et 40, quel nombre est le plus grand ?','40','39','Ils sont égaux','40 vient après 39.'],
+      ['Quel nombre se trouve entre 56 et 58 ?','57','55','59','57 est juste entre 56 et 58.'],
+      ['Comment lire le nombre 24 ?','Vingt-quatre','Quarante-deux','Deux-cent-quatre','24 se lit vingt-quatre.'],
+      ['Quelle décomposition donne 35 ?','30 + 5','3 + 5','30 + 50','35, c’est 3 dizaines et 5 unités.'],
+      ['Dans 67, combien y a-t-il d’unités seules ?','7','6','67','67 contient 6 dizaines et 7 unités.'],
+      ['Quel nombre vient après 89 ?','90','88','99','Après 89 vient 90.'],
+      ['Quel nombre vient avant 31 ?','30','32','21','Avant 31 vient 30.'],
+      ['Quel nombre est le plus proche de 50 ?','49','35','68','49 est à une unité de 50.'],
+      ['Quel nombre a 9 dizaines et 2 unités ?','92','29','90','9 dizaines et 2 unités donnent 92.'],
+      ['Quelle suite est rangée du plus petit au plus grand ?','12, 21, 32','32, 21, 12','21, 12, 32','On va du nombre le plus petit au plus grand : 12, 21, 32.'],
+      ['Quel nombre manque : 40, 41, …, 43 ?','42','44','39','Après 41 vient 42.'],
+      ['Quel nombre manque : 65, 66, …, 68 ?','67','64','69','Après 66 vient 67.'],
+      ['Dans 73, le chiffre 7 représente…','7 dizaines','7 unités','73 dizaines','Le 7 est à la place des dizaines : il vaut 70.'],
+      ['Quel nombre est égal à 5 dizaines ?','50','15','5','5 dizaines valent 50.'],
+      ['Quel nombre est formé de 2 dizaines et 9 unités ?','29','92','20','2 dizaines valent 20 ; avec 9 unités, cela fait 29.'],
+      ['Quel nombre est plus grand que 60 ?','64','46','59','64 est supérieur à 60.'],
+      ['Quel nombre est plus petit que 25 ?','23','32','52','23 est inférieur à 25.'],
+      ['Quelle paire contient deux nombres rangés dans l’ordre croissant ?','14 puis 19','19 puis 14','19 puis 9','14 est plus petit que 19.'],
+      ['Combien d’unités faut-il ajouter à 40 pour obtenir 44 ?','4','3','5','40 + 4 = 44.'],
+      ['Quel nombre correspond à 8 dizaines et aucune unité ?','80','8','18','8 dizaines et 0 unité donnent 80.']
+    ].forEach(function(r){add(r[0],r[1],r[2],r[3],r[4],0);});
+    // Leçon 2 : comprendre et calculer des additions et soustractions simples.
+    [
+      ['Combien font 4 + 3 ?','7','6','8','4 + 3 = 7.'],['Combien font 6 + 2 ?','8','7','9','6 + 2 = 8.'],['Combien font 5 + 5 ?','10','9','11','5 + 5 = 10.'],
+      ['Combien font 8 + 4 ?','12','11','13','8 + 4 = 12.'],['Combien font 9 + 3 ?','12','13','11','9 + 3 = 12.'],['Combien font 7 + 6 ?','13','12','14','7 + 6 = 13.'],
+      ['Combien font 10 + 7 ?','17','16','18','10 + 7 = 17.'],['Combien font 12 + 5 ?','17','18','16','12 + 5 = 17.'],['Combien font 14 + 4 ?','18','17','19','14 + 4 = 18.'],
+      ['Combien font 9 + 8 ?','17','16','18','9 + 8 = 17.'],['Combien font 6 + 7 ?','13','12','14','6 + 7 = 13.'],['Combien font 8 + 8 ?','16','15','17','8 + 8 = 16.'],
+      ['Combien font 7 + 9 ?','16','15','17','7 + 9 = 16.'],['Combien font 11 + 6 ?','17','16','18','11 + 6 = 17.'],['Combien font 13 + 5 ?','18','17','19','13 + 5 = 18.'],
+      ['Combien font 9 − 2 ?','7','6','8','9 − 2 = 7.'],['Combien font 8 − 3 ?','5','4','6','8 − 3 = 5.'],['Combien font 10 − 6 ?','4','3','5','10 − 6 = 4.'],
+      ['Combien font 12 − 2 ?','10','9','11','12 − 2 = 10.'],['Combien font 15 − 5 ?','10','11','9','15 − 5 = 10.'],['Combien font 14 − 4 ?','10','8','9','14 − 4 = 10.'],
+      ['Combien font 13 − 6 ?','7','6','8','13 − 6 = 7.'],['Combien font 16 − 7 ?','9','8','10','16 − 7 = 9.'],['Combien font 18 − 9 ?','9','8','10','18 − 9 = 9.'],
+      ['Lina a 5 billes et en gagne 3. Combien en a-t-elle ?','8','7','9','On ajoute les 3 billes : 5 + 3 = 8.'],
+      ['Noé a 9 images et en donne 2. Combien lui en reste-t-il ?','7','6','8','On enlève 2 : 9 − 2 = 7.'],
+      ['Il y a 6 oiseaux. 4 autres arrivent. Combien sont-ils ?','10','9','11','On ajoute 4 oiseaux : 6 + 4 = 10.'],
+      ['Une boîte contient 12 crayons. On en retire 3. Combien restent-ils ?','9','8','10','On retire 3 crayons : 12 − 3 = 9.'],
+      ['Maya a 8 cubes rouges et 5 cubes bleus. Combien de cubes en tout ?','13','12','14','On réunit les deux groupes : 8 + 5 = 13.'],
+      ['Il y a 15 pommes. On en mange 4. Combien restent-elles ?','11','10','12','On enlève 4 pommes : 15 − 4 = 11.']
+    ].forEach(function(r){add(r[0],r[1],r[2],r[3],r[4],1);});
+    // Leçon 3 : reconnaître les formes et se repérer dans l'espace.
+    [
+      ['Combien de côtés possède un triangle ?','3','4','5','Un triangle possède 3 côtés.'],['Combien de côtés possède un carré ?','4','3','5','Un carré possède 4 côtés.'],['Combien de coins possède un rectangle ?','4','3','2','Un rectangle possède 4 coins droits.'],
+      ['Quelle figure a 3 côtés ?','Triangle','Carré','Cercle','Le triangle a trois côtés.'],['Quelle figure n’a aucun côté droit ?','Cercle','Carré','Rectangle','Le cercle est rond et n’a pas de côté droit.'],['Quelle figure a 4 côtés de même longueur ?','Carré','Rectangle','Triangle','Les quatre côtés du carré ont la même longueur.'],
+      ['Combien de côtés a un rectangle ?','4','2','3','Un rectangle possède quatre côtés.'],['Quel objet ressemble à un cercle vu de face ?','Une assiette ronde','Un livre rectangulaire','Une règle','Une assiette ronde a un contour circulaire.'],['Quel objet a souvent une forme rectangulaire ?','Une porte','Une balle','Une pièce ronde','Une porte est souvent rectangulaire.'],
+      ['Si le crayon est sur le cahier, où est-il ?','Dessus','Dessous','Derrière','Sur signifie dessus.'],['Si le ballon est sous la chaise, où est-il ?','En dessous','Au-dessus','À gauche','Sous signifie en dessous.'],['Lina est devant Sami. Qui est derrière ?','Sami','Lina','Personne','Si Lina est devant, Sami est derrière elle.'],
+      ['Quel mot indique le contraire de devant ?','Derrière','Dessus','À droite','Le contraire de devant est derrière.'],['Quel mot indique le côté opposé de gauche ?','Droite','Dessous','Devant','Le côté opposé de gauche est la droite.'],['Le livre est à gauche du pot. Où est le pot par rapport au livre ?','À droite','À gauche','Dessous','Si le livre est à gauche du pot, le pot est à droite du livre.'],
+      ['Quelle figure a un contour tout rond ?','Cercle','Triangle','Carré','Le cercle a un contour rond.'],['Un carré a-t-il plus de côtés qu’un triangle ?','Oui','Non','Ils ont le même nombre','Le carré a 4 côtés et le triangle en a 3.'],['Combien de sommets possède un triangle ?','3','4','2','Un triangle possède trois sommets.'],
+      ['Combien de sommets possède un carré ?','4','3','5','Un carré possède quatre sommets.'],['Quel solide ressemble à une boîte à chaussures ?','Pavé droit','Boule','Cône','Une boîte à chaussures ressemble à un pavé droit.'],['Quel solide ressemble à une balle ?','Boule','Cube','Pyramide','Une balle a la forme d’une boule.'],
+      ['Quelle figure peut rouler facilement sur une table ?','Un cercle dessiné ne roule pas, une boule oui','Un carré dessiné','Un triangle dessiné','Une boule est un solide qui peut rouler.'],['Un cube possède combien de faces carrées ?','6','4','8','Un cube possède six faces carrées.'],['Quel objet ressemble à un cylindre ?','Une boîte de conserve','Un ballon','Un dé','Une boîte de conserve a une forme cylindrique.'],
+      ['Si le chat est derrière le fauteuil, où est le chat ?','À l’arrière du fauteuil','Devant le fauteuil','Sur le fauteuil','Derrière indique une position à l’arrière.'],['Quel mot décrit une position plus haute ?','Au-dessus','Sous','Derrière','Au-dessus indique une position plus haute.'],['Quel mot décrit une position plus basse ?','En dessous','Au-dessus','À droite','En dessous indique une position plus basse.'],
+      ['Quelle figure a quatre côtés mais pas forcément quatre côtés égaux ?','Rectangle','Triangle','Cercle','Le rectangle a quatre côtés ; seuls les côtés opposés sont égaux.'],['Pour reconnaître un triangle, que faut-il compter ?','Ses trois côtés','Ses quatre coins','Ses six faces','Un triangle est une figure à trois côtés.'],['Pour décrire où se trouve un objet, quel mot peut-on utiliser ?','À côté','Multiplier','Additionner','À côté est un mot qui indique une position.']
+    ].forEach(function(r){add(r[0],r[1],r[2],r[3],r[4],2);});
+    // Vérification structurelle avant remplacement : 30 questions distinctes par leçon.
+    [0,1,2].forEach(function(idx){var subset=bank.filter(function(q){return q._lessonIndex===idx;});var prompts=subset.map(function(q){return q[0].toLowerCase().trim();});if(subset.length!==30||new Set(prompts).size!==30)throw new Error('Banque CP maths incomplète pour la leçon '+idx);});
+    m.q=bank;
+  })();
   // CP-CE2 : retirer les amorces redondantes des choix sans toucher aux corrections.
   ['CP','CE1','CE2'].forEach(function(n){primaire[n].forEach(function(subject){(subject.q||[]).forEach(function(q){
     q[1]=q[1].map(function(v){return String(v).replace(/^\s*(?:Les mêmes |Un |Une |Des |La |Le |Pour |Afin de |Il faut |On peut |Cela permet de )/i,'').replace(/\s+/g,' ').trim();});
@@ -6063,7 +6136,7 @@ body:has(.lesson-book[open]) .lesson-index,
  var startTOriginalV5874=startT;
  startT=function(q){if(['CP','CE1','CE2'].indexOf(String(profilEleve&&profilEleve.classe))>=0){stopT();var tm=document.getElementById('tm'),tb=document.getElementById('tb');if(tm)tm.textContent='À ton rythme';if(tb)tb.style.width='100%';return;}return startTOriginalV5874(q);};
  var quizOriginalV5874=window.quiz;
- if(typeof quizOriginalV5874==='function')window.quiz=function(i){var old=QN;if(['CP','CE1','CE2','CM1'].indexOf(String(profilEleve&&profilEleve.classe))>=0)QN=10;try{return quizOriginalV5874(i);}finally{QN=old;}};
+ if(typeof quizOriginalV5874==='function')window.quiz=function(i){var old=QN;if(['CP','CE1','CE2','CM1'].indexOf(String(profilEleve&&profilEleve.classe))>=0)QN=6;try{return quizOriginalV5874(i);}finally{QN=old;}};
  // Sécurise la clé de score même si une autre fonction de rendu consulte directement le meilleur score.
  window.cleScoreMiniProf=cleScoreMiniProf;
  /* v58.94 — leçons techniques différenciées pour les séries technologiques et familles professionnelles. */
@@ -8113,6 +8186,109 @@ button,input,select,textarea,label[for],.lesson-inner-controls,.lesson-inner-cou
  if(app&&window.MutationObserver){var obs=new MutationObserver(function(records){records.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('ol.mini-prof-method-steps'))clean(n.parentNode);else clean(n);}});});});obs.observe(app,{childList:true,subtree:true});}
 })();
 </script>
+
+
+<script>
+/* v60.03 — Tirage primaire sans répétition : mémorisation par identité de question,
+   et non par index (les banques peuvent être enrichies/réordonnées au chargement). */
+(function(){
+  'use strict';
+  if(typeof window.quiz !== 'function' || !Array.isArray(window.S)) return;
+  var quizPrecedent = window.quiz;
+  function cleQuestion(q){
+    var texte = String(q && q[0] || '').toLowerCase();
+    if(texte.normalize) texte = texte.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    texte = texte.replace(/<[^>]*>/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+    return texte;
+  }
+  window.quiz = function(i){
+    var matiere = window.S[i];
+    if(!matiere || !Array.isArray(matiere.q)) return quizPrecedent.apply(this, arguments);
+    var classe = String(window.profilEleve && window.profilEleve.classe || 'niveau-inconnu');
+    var cleQuiz = classe + '::' + String(matiere.id || matiere.n || i);
+    var identites = matiere.q.map(cleQuestion);
+    var indicesParIdentite = Object.create(null);
+    identites.forEach(function(k, index){
+      if(k && indicesParIdentite[k] === undefined) indicesParIdentite[k] = index;
+    });
+    function indicesDepuisIdentites(valeurs){
+      if(!Array.isArray(valeurs)) return [];
+      return valeurs.map(function(k){
+        if(typeof k === 'number') return k; // migration des anciennes données
+        return indicesParIdentite[k];
+      }).filter(function(k){ return Number.isInteger(k) && k >= 0 && k < matiere.q.length; });
+    }
+    function identitesDepuisIndices(valeurs){
+      if(!Array.isArray(valeurs)) return [];
+      return valeurs.map(function(k){ return identites[k]; }).filter(Boolean);
+    }
+    var seenAvant = window.seen || {};
+    var lastAvant = window.quizLast || {};
+    var anciennesVues = seenAvant[cleQuiz];
+    var ancienDernierLot = lastAvant[cleQuiz];
+    // Les anciennes listes d'indices sont converties une fois vers des clés stables.
+    if(Array.isArray(anciennesVues) && anciennesVues.some(function(v){return typeof v === 'number';})){
+      seenAvant[cleQuiz] = identitesDepuisIndices(anciennesVues);
+    }
+    if(Array.isArray(ancienDernierLot) && ancienDernierLot.some(function(v){return typeof v === 'number';})){
+      lastAvant[cleQuiz] = identitesDepuisIndices(ancienDernierLot);
+    }
+    var vuesStables = seenAvant[cleQuiz] || [];
+    var dernierStable = lastAvant[cleQuiz] || [];
+    // Le moteur historique travaille avec des indices : conversion temporaire.
+    seenAvant[cleQuiz] = indicesDepuisIdentites(vuesStables);
+    lastAvant[cleQuiz] = indicesDepuisIdentites(dernierStable);
+    var resultat;
+    try {
+      resultat = quizPrecedent.apply(this, arguments);
+    } finally {
+      // On conserve durablement les questions déjà tirées par leur texte normalisé.
+      seenAvant[cleQuiz] = identitesDepuisIndices(seenAvant[cleQuiz] || []);
+      lastAvant[cleQuiz] = identitesDepuisIndices(lastAvant[cleQuiz] || []);
+      try {
+        localStorage.setItem('rev4v2', JSON.stringify({
+          best: window.best || {}, best20: window.best20 || {},
+          seen: seenAvant, quizLast: lastAvant
+        }));
+      } catch(e) {}
+    }
+    return resultat;
+  };
+  window.__miniProfTirageSansRepetitionV6003 = true;
+})();
+</script>
+
+<!-- v60.04 : quiz isolés par leçon, sans réutilisation anticipée des questions déjà vues. -->
+<script id="v60-04-quiz-par-lecon">
+(function(){
+ 'use strict';
+ if(typeof window.quiz!=='function'||!Array.isArray(window.S))return;
+ var quizMatiere=window.quiz;
+ window.quiz=function(i){
+  var s=window.S[i];
+  if(!s||!Array.isArray(s.q)||!Array.isArray(s.f))return quizMatiere.apply(this,arguments);
+  var index=(typeof window.lireDerniereLecon==='function')?window.lireDerniereLecon(i,s.f.length):0;
+  if(!Number.isInteger(index)||index<0||index>=s.f.length)index=0;
+  var banque=s.q;
+  // Une question n'est proposée que si son rattachement à la leçon est explicite.
+  var questionsLecon=banque.filter(function(q){return q&&Number.isInteger(q._lessonIndex)&&q._lessonIndex===index;});
+  var ancienId=s.id;
+  var ancienneBanque=s.q;
+  try{
+   s.id=String(ancienId||s.n||i)+'::lecon::'+index;
+   s.q=questionsLecon;
+   window.__miniProfQuizLeconCourante={matiere:i,lecon:index,questions:questionsLecon.length};
+   return quizMatiere.apply(this,arguments);
+  }finally{
+   s.q=ancienneBanque;
+   s.id=ancienId;
+  }
+ };
+ window.__miniProfQuizParLeconV6004=true;
+})();
+</script>
+
+<!-- v60.06 : plafond uniforme de 6 questions par quiz, y compris CP-CM1. -->
 </body>
 <!-- v59.88 : correction du saut de page vide ; chaque moitié de bloc démarre sur la diapositive suivante sans en créer une seconde vide. -->
 </html>
